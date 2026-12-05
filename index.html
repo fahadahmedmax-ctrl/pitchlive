@@ -8,18 +8,18 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
 
     body {
-      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 55%, #f1f5f9 100%);
       color: #0f172a;
       min-height: 100vh;
+      margin: 0;
       overflow-x: hidden;
     }
 
-    /* White Glass Surfaces */
     .white-glass {
-      background: rgba(255, 255, 255, 0.76);
+      background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       border: 1px solid rgba(15, 23, 42, 0.08);
@@ -27,11 +27,13 @@
     }
 
     .white-pill {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(15, 23, 42, 0.12);
       color: #1e293b;
       transition: all 0.2s ease;
+      cursor: pointer;
     }
 
     .white-pill.active {
@@ -41,7 +43,6 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
     }
 
-    /* Dark Glass Match Card (1st Screenshot Inspired) */
     .dark-glass-card {
       background: radial-gradient(circle at 50% 95%, rgba(225, 29, 72, 0.34) 0%, rgba(23, 20, 46, 0.94) 58%, rgba(15, 16, 34, 0.98) 100%);
       backdrop-filter: blur(20px) saturate(180%);
@@ -49,7 +50,7 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 24px;
       color: #ffffff;
-      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
@@ -59,15 +60,15 @@
     }
 
     .status-live-pill {
-      background: rgba(225, 29, 72, 0.22);
+      background: rgba(225, 29, 72, 0.24);
       border: 1px solid rgba(251, 113, 133, 0.55);
       color: #fda4af;
       box-shadow: 0 0 14px rgba(225, 29, 72, 0.35);
     }
 
     .status-coming-pill {
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.5);
       color: #bae6fd;
     }
 
@@ -99,7 +100,7 @@
     }
 
     .white-dock {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(22px) saturate(200%);
       -webkit-backdrop-filter: blur(22px) saturate(200%);
       border: 1px solid rgba(15, 23, 42, 0.12);
@@ -123,7 +124,7 @@
         </span>
       </div>
 
-      <button onclick="openAdminModal()" class="white-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white">
+      <button type="button" id="adminBtn" class="white-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white">
         <span>🔒</span>
         <span>Admin Panel</span>
       </button>
@@ -135,13 +136,13 @@
     <!-- Category & Search -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="setSport('all')" id="sport-all" class="white-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">All Sports</button>
-        <button onclick="setSport('cricket')" id="sport-cricket" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">🏏 Cricket</button>
-        <button onclick="setSport('football')" id="sport-football" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">⚽ Football</button>
+        <button type="button" id="sport-all" class="white-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">All Sports</button>
+        <button type="button" id="sport-cricket" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">🏏 Cricket</button>
+        <button type="button" id="sport-football" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">⚽ Football</button>
       </div>
 
       <div class="relative w-full sm:w-64">
-        <input type="text" id="searchInput" oninput="renderMatches()" placeholder="Search team, country, league..."
+        <input type="text" id="searchInput" placeholder="Search team, country, league..."
           class="w-full white-glass rounded-full pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-400" />
         <span class="absolute left-3.5 top-2 text-slate-500 text-xs">🔍</span>
       </div>
@@ -149,9 +150,9 @@
 
     <!-- Filter Tabs -->
     <div class="white-glass rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 mb-5 text-center">
-      <button onclick="setStatus('all')" id="tab-all" class="white-pill active py-2 rounded-xl text-xs font-bold">All</button>
-      <button onclick="setStatus('live')" id="tab-live" class="white-pill py-2 rounded-xl text-xs font-bold text-rose-600">● Live</button>
-      <button onclick="setStatus('coming')" id="tab-coming" class="white-pill py-2 rounded-xl text-xs font-bold text-sky-700">⏳ Coming</button>
+      <button type="button" id="tab-all" class="white-pill active py-2 rounded-xl text-xs font-bold">All</button>
+      <button type="button" id="tab-live" class="white-pill py-2 rounded-xl text-xs font-bold text-rose-600">● Live</button>
+      <button type="button" id="tab-coming" class="white-pill py-2 rounded-xl text-xs font-bold text-sky-700">⏳ Coming</button>
     </div>
 
     <!-- Section Header -->
@@ -166,19 +167,19 @@
 
   <!-- Floating White Glass Bottom Dock -->
   <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md white-dock rounded-full px-4 py-2.5 z-30 flex items-center justify-around">
-    <button onclick="setStatus('live')" class="flex flex-col items-center gap-0.5 text-rose-600 hover:scale-105 transition">
+    <button type="button" id="dock-live" class="flex flex-col items-center gap-0.5 text-rose-600 hover:scale-105 transition cursor-pointer">
       <span class="text-lg">📺</span>
       <span class="text-[11px] font-bold">Live</span>
     </button>
-    <button onclick="setStatus('coming')" class="flex flex-col items-center gap-0.5 text-sky-700 hover:scale-105 transition">
+    <button type="button" id="dock-coming" class="flex flex-col items-center gap-0.5 text-sky-700 hover:scale-105 transition cursor-pointer">
       <span class="text-lg">⏳</span>
       <span class="text-[11px] font-bold">Coming</span>
     </button>
-    <button onclick="setSport('cricket')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition">
+    <button type="button" id="dock-cricket" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition cursor-pointer">
       <span class="text-lg">🏏</span>
       <span class="text-[11px] font-semibold">Cricket</span>
     </button>
-    <button onclick="setSport('football')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition">
+    <button type="button" id="dock-football" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition cursor-pointer">
       <span class="text-lg">⚽</span>
       <span class="text-[11px] font-semibold">Football</span>
     </button>
@@ -188,11 +189,11 @@
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
     <div class="bg-slate-950 text-white w-full max-w-3xl rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <div class="flex items-center gap-2">
-          <span id="playerBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase status-live-pill">● LIVE</span>
-          <span id="playerTitle" class="text-sm sm:text-base font-bold">Match Stream</span>
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="playerBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 status-live-pill">● LIVE</span>
+          <span id="playerTitle" class="text-sm sm:text-base font-bold truncate">Match Stream</span>
         </div>
-        <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm hover:bg-rose-500/30">✕</button>
+        <button type="button" id="closePlayerBtn" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm hover:bg-rose-500/30 shrink-0 cursor-pointer">✕</button>
       </div>
 
       <div class="relative bg-black aspect-video flex items-center justify-center overflow-hidden">
@@ -205,21 +206,21 @@
 
       <div class="p-4 bg-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2">
-          <button onclick="togglePower()" id="powerBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold text-emerald-400">⏻ Power: ON</button>
-          <button onclick="toggleMute()" id="muteBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold">🔊 Sound</button>
+          <button type="button" id="powerBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold text-emerald-400 cursor-pointer">⏻ Power: ON</button>
+          <button type="button" id="muteBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold cursor-pointer">🔊 Sound</button>
         </div>
 
         <div class="flex items-center gap-2">
-          <label class="text-slate-400">Brightness:</label>
-          <input type="range" min="40" max="140" value="100" oninput="setBrightness(this.value)" class="w-20 accent-rose-500">
+          <label for="brightnessRange" class="text-slate-400">Brightness:</label>
+          <input id="brightnessRange" type="range" min="40" max="140" value="100" class="w-20 accent-rose-500">
         </div>
 
         <div class="flex items-center gap-2">
-          <select onchange="changeServer(this.value)" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+          <select id="serverSelect" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
             <option value="0">Server 1 (HD)</option>
             <option value="1">Server 2 (Backup)</option>
           </select>
-          <select class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+          <select id="qualitySelect" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
             <option>1080p Full HD</option>
             <option>720p HD</option>
             <option>480p Data Saver</option>
@@ -234,14 +235,14 @@
     <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-extrabold">🔒 Admin Panel</h3>
-        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm hover:bg-slate-200">✕</button>
+        <button type="button" id="closeAdminBtn" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm hover:bg-slate-200 cursor-pointer">✕</button>
       </div>
 
       <div id="adminLockView">
         <p class="text-xs text-slate-600 mb-3">নতুন ম্যাচ বা লাইভ স্ট্রিম যোগ করতে পাসকোড দিন:</p>
         <input type="password" id="adminPassInput" placeholder="Enter Passcode (2814)"
           class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-slate-900" />
-        <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
+        <button type="button" id="unlockAdminBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 cursor-pointer">
           Unlock Panel
         </button>
       </div>
@@ -271,14 +272,19 @@
 
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. 45' or 6:30 PM)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. 45' or 8:00 PM)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
 
         <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
 
-        <button onclick="addNewMatch()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700">
-          + Add Match
-        </button>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="addMatchBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
+            + Add Match
+          </button>
+          <button type="button" id="resetMatchesBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer">
+            Reset
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -330,7 +336,7 @@
     };
 
     function getTeamBadgeHTML(teamName) {
-      const clean = teamName.toLowerCase().trim();
+      const clean = (teamName || "").toLowerCase().trim();
       if (countryCodes[clean]) {
         const code = countryCodes[clean];
         return `
@@ -346,7 +352,7 @@
           </div>
         `;
       }
-      const initials = teamName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      const initials = (teamName || "PL").split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "PL";
       return `
         <div class="club-box mx-auto mb-2 bg-white/15 font-extrabold text-base text-white">
           ${initials}
@@ -376,7 +382,7 @@
         team2: "Bangladesh W",
         score: "VS",
         clock: "Coming Soon",
-        schedule: "Sat, Dec 5 • 8:00 PM",
+        schedule: "Sat, Dec 5 • 8:30 PM",
         streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
       },
       {
@@ -405,7 +411,7 @@
       }
     ];
 
-    let matches = JSON.parse(localStorage.getItem("pitchlive_white_glass_v1")) || defaultMatches;
+    let matches = JSON.parse(localStorage.getItem("pitchlive_unified_v1")) || defaultMatches;
     let currentSport = "all";
     let currentStatus = "all";
     let activeStreamUrl = "";
@@ -415,7 +421,8 @@
     function setSport(sport) {
       currentSport = sport;
       ["all", "cricket", "football"].forEach(s => {
-        document.getElementById(`sport-${s}`).classList.toggle("active", s === sport);
+        const btn = document.getElementById(`sport-${s}`);
+        if (btn) btn.classList.toggle("active", s === sport);
       });
       renderMatches();
     }
@@ -423,13 +430,14 @@
     function setStatus(status) {
       currentStatus = status;
       ["all", "live", "coming"].forEach(st => {
-        document.getElementById(`tab-${st}`).classList.toggle("active", st === status);
+        const btn = document.getElementById(`tab-${st}`);
+        if (btn) btn.classList.toggle("active", st === status);
       });
       renderMatches();
     }
 
     function renderMatches() {
-      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const grid = document.getElementById("matchesGrid");
 
       const filtered = matches.filter(m => {
@@ -445,4 +453,226 @@
       document.getElementById("matchCount").textContent = `${filtered.length} matches`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-
+        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-8 text-center text-slate-600 text-sm font-medium">কোনো ম্যাচ পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const isLive = m.status === "live";
+        const statusBadge = isLive
+          ? `<span class="status-live-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
+               <span>● LIVE</span>
+               <span>•</span>
+               <span>${m.clock}</span>
+             </span>`
+          : `<span class="status-coming-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
+               <span>⏳ COMING</span>
+             </span>`;
+
+        return `
+          <div class="dark-glass-card p-5 flex flex-col items-center text-center relative">
+            <button type="button" data-delete-id="${m.id}" title="Delete Match"
+              class="delete-match-btn absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-xs text-slate-200 flex items-center justify-center cursor-pointer">
+              ✕
+            </button>
+
+            <div class="mb-3 open-stream-trigger cursor-pointer" data-id="${m.id}">
+              ${statusBadge}
+            </div>
+
+            <div class="w-full grid grid-cols-3 items-center gap-2 my-1 open-stream-trigger cursor-pointer" data-id="${m.id}">
+              <div>
+                ${getTeamBadgeHTML(m.team1)}
+                <p class="text-sm font-bold text-white truncate">${m.team1}</p>
+              </div>
+
+              <div class="flex flex-col items-center justify-center">
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-wider text-white">
+                  ${m.score}
+                </div>
+                <span class="text-[11px] text-rose-200/85 mt-1 font-medium">${isLive ? "Tap to Watch" : m.clock}</span>
+              </div>
+
+              <div>
+                ${getTeamBadgeHTML(m.team2)}
+                <p class="text-sm font-bold text-white truncate">${m.team2}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/10 w-full open-stream-trigger cursor-pointer" data-id="${m.id}">
+              <p class="text-xs font-semibold text-slate-200">${m.league}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${m.schedule || ""}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".open-stream-trigger").forEach(el => {
+        el.addEventListener("click", () => {
+          const matchObj = matches.find(item => String(item.id) === String(el.dataset.id));
+          if (matchObj) {
+            openPlayer(`${matchObj.team1} vs ${matchObj.team2}`, matchObj.streamUrl, matchObj.status);
+          }
+        });
+      });
+
+      document.querySelectorAll(".delete-match-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idNum = Number(btn.dataset.deleteId);
+          matches = matches.filter(item => item.id !== idNum);
+          localStorage.setItem("pitchlive_unified_v1", JSON.stringify(matches));
+          renderMatches();
+        });
+      });
+    }
+
+    function openPlayer(title, url, status) {
+      activeStreamUrl = url || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+      document.getElementById("playerTitle").textContent = title;
+      const badge = document.getElementById("playerBadge");
+      if (status === "live") {
+        badge.textContent = "● LIVE";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 status-live-pill";
+      } else {
+        badge.textContent = "⏳ COMING";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0 status-coming-pill";
+      }
+      document.getElementById("playerModal").classList.remove("hidden");
+      loadVideoSource(activeStreamUrl);
+    }
+
+    function loadVideoSource(url) {
+      const video = document.getElementById("videoPlayer");
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      if (window.Hls && window.Hls.isSupported() && url.includes(".m3u8")) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      } else {
+        video.src = url;
+        video.play().catch(() => {});
+      }
+    }
+
+    function closePlayer() {
+      const video = document.getElementById("videoPlayer");
+      video.pause();
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      document.getElementById("playerModal").classList.add("hidden");
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminPassInput").focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function unlockAdmin() {
+      const pass = (document.getElementById("adminPassInput").value || "").trim();
+      if (pass === "2814") {
+        document.getElementById("adminLockView").classList.add("hidden");
+        document.getElementById("adminFormView").classList.remove("hidden");
+      } else {
+        alert("ভুল পাসকোড! সঠিক পাসকোড (2814) দিন।");
+      }
+    }
+
+    function addNewMatch() {
+      const team1 = (document.getElementById("mTeam1").value || "").trim();
+      const team2 = (document.getElementById("mTeam2").value || "").trim();
+      if (!team1 || !team2) {
+        alert("দয়া করে দুটি দলের নাম লিখুন!");
+        return;
+      }
+
+      const statusVal = document.getElementById("mStatus").value;
+      const newMatch = {
+        id: Date.now(),
+        sport: document.getElementById("mSport").value,
+        status: statusVal,
+        league: (document.getElementById("mLeague").value || "").trim() || "Match Center",
+        team1,
+        team2,
+        score: (document.getElementById("mScore").value || "").trim() || (statusVal === "live" ? "0 - 0" : "VS"),
+        clock: (document.getElementById("mClock").value || "").trim() || (statusVal === "live" ? "LIVE" : "Coming Soon"),
+        schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+        streamUrl: (document.getElementById("mStream").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      };
+
+      matches.unshift(newMatch);
+      localStorage.setItem("pitchlive_unified_v1", JSON.stringify(matches));
+
+      ["mLeague", "mTeam1", "mTeam2", "mScore", "mClock", "mStream"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+
+      renderMatches();
+      closeAdminModal();
+    }
+
+    // Bind Events Cleanly
+    document.getElementById("adminBtn").addEventListener("click", openAdminModal);
+    document.getElementById("closeAdminBtn").addEventListener("click", closeAdminModal);
+    document.getElementById("unlockAdminBtn").addEventListener("click", unlockAdmin);
+    document.getElementById("addMatchBtn").addEventListener("click", addNewMatch);
+    document.getElementById("resetMatchesBtn").addEventListener("click", () => {
+      matches = [...defaultMatches];
+      localStorage.setItem("pitchlive_unified_v1", JSON.stringify(matches));
+      renderMatches();
+    });
+
+    document.getElementById("adminPassInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockAdmin();
+    });
+
+    document.getElementById("sport-all").addEventListener("click", () => setSport("all"));
+    document.getElementById("sport-cricket").addEventListener("click", () => setSport("cricket"));
+    document.getElementById("sport-football").addEventListener("click", () => setSport("football"));
+
+    document.getElementById("tab-all").addEventListener("click", () => setStatus("all"));
+    document.getElementById("tab-live").addEventListener("click", () => setStatus("live"));
+    document.getElementById("tab-coming").addEventListener("click", () => setStatus("coming"));
+
+    document.getElementById("dock-live").addEventListener("click", () => setStatus("live"));
+    document.getElementById("dock-coming").addEventListener("click", () => setStatus("coming"));
+    document.getElementById("dock-cricket").addEventListener("click", () => setSport("cricket"));
+    document.getElementById("dock-football").addEventListener("click", () => setSport("football"));
+
+    document.getElementById("searchInput").addEventListener("input", renderMatches);
+    document.getElementById("closePlayerBtn").addEventListener("click", closePlayer);
+
+    document.getElementById("powerBtn").addEventListener("click", () => {
+      isPoweredOn = !isPoweredOn;
+      document.getElementById("powerOffOverlay").classList.toggle("hidden", isPoweredOn);
+      document.getElementById("powerBtn").textContent = isPoweredOn ? "⏻ Power: ON" : "⏻ Power: OFF";
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      const video = document.getElementById("videoPlayer");
+      video.muted = !video.muted;
+      document.getElementById("muteBtn").textContent = video.muted ? "🔇 Muted" : "🔊 Sound";
+    });
+
+    document.getElementById("brightnessRange").addEventListener("input", (e) => {
+      document.getElementById("videoPlayer").style.filter = `brightness(${e.target.value}%)`;
+    });
+
+    document.getElementById("serverSelect").addEventListener("change", () => {
+      loadVideoSource(activeStreamUrl);
+    });
+
+    renderMatches();
+  </script>
+</body>
+</html>
