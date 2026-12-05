@@ -156,6 +156,15 @@
       border-color: #e11d48;
     }
 
+    .player-overlay-group {
+      transition: opacity 0.22s ease;
+    }
+
+    .controls-hidden .player-overlay-group {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     #playerStage.is-rotated {
       position: fixed;
       top: 50%;
@@ -246,16 +255,16 @@
 
   <section id="matchDetailView" class="hidden max-w-2xl mx-auto px-3 sm:px-4 pt-3 pb-16">
     <div class="bg-white text-slate-900 rounded-3xl overflow-hidden border border-slate-200 shadow-xl">
-      <!-- Player Stage (Screenshot Layout: Top bar, Center controls, Bottom timeline) -->
+      <!-- Player Stage (Tap screen to toggle all controls on/off) -->
       <div id="playerStage" class="relative w-full h-56 sm:h-64 bg-black overflow-hidden select-none">
         <video id="detailVideo" class="w-full h-full object-cover bg-black" playsinline></video>
 
-        <div id="playerCenterBadge" class="hidden pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 bg-black/80 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
+        <div id="playerCenterBadge" class="hidden pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 bg-black/80 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
           <span>Fit</span>
         </div>
 
         <!-- Top Controls Row -->
-        <div id="playerTopControls" class="absolute top-0 inset-x-0 z-10 flex items-center justify-between px-3.5 pt-3 text-white bg-gradient-to-b from-black/70 to-transparent pb-4">
+        <div id="playerTopControls" class="player-overlay-group absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3.5 pt-3 text-white bg-gradient-to-b from-black/70 to-transparent pb-4">
           <button type="button" id="backToHomeBtn" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-lg cursor-pointer" title="Back">
             ←
           </button>
@@ -269,8 +278,8 @@
           </div>
         </div>
 
-        <!-- Center Controls Row (Fit / Rewind / Play-Pause / Forward / Rotate-Expand) -->
-        <div id="playerCenterControls" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center gap-7">
+        <!-- Center Controls Row -->
+        <div id="playerCenterControls" class="player-overlay-group absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center gap-7">
           <button type="button" id="fitToggleBtn" class="text-white/95 hover:scale-110 transition text-lg font-bold cursor-pointer" title="Fit / Fill">⤢</button>
           <button type="button" id="rewindBtn" class="text-white/95 hover:scale-110 transition text-xl font-bold cursor-pointer" title="-10s">⏮</button>
           <button type="button" id="centerPlayBtn" class="w-12 h-12 rounded-full bg-black/55 backdrop-blur-sm border border-white/25 flex items-center justify-center text-white text-lg font-extrabold hover:scale-105 transition cursor-pointer" title="Play / Pause">
@@ -281,7 +290,7 @@
         </div>
 
         <!-- Bottom Timeline, Red Scrubber & Volume -->
-        <div id="playerBottomControls" class="absolute bottom-0 inset-x-0 z-10 px-3.5 pb-2 pt-5 bg-gradient-to-t from-black/85 to-transparent">
+        <div id="playerBottomControls" class="player-overlay-group absolute bottom-0 inset-x-0 z-20 px-3.5 pb-2 pt-5 bg-gradient-to-t from-black/85 to-transparent">
           <div class="flex items-center justify-between text-[11px] font-bold text-white/95 mb-1">
             <span id="currentTimeLabel">04:18</span>
             <div class="flex items-center gap-2">
@@ -293,7 +302,7 @@
         </div>
       </div>
 
-      <!-- Broadcast / Channel Pills Row (Screenshot Style: ✓ PEACOCK | FUBO SPORTS | SERVER) -->
+      <!-- Broadcast / Channel Pills Row -->
       <div id="channelPillsRow" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-3 bg-[#fff5f6] border-b border-rose-100"></div>
 
       <!-- White & Red Match Card + Subtabs -->
@@ -528,10 +537,24 @@
     let hlsInstance = null;
     let isPlaying = false;
     let isLocked = false;
+    let controlsVisible = true;
     let isFitMode = true;
     let isRotated = false;
     let tickerInterval = null;
+    let hideControlsTimer = null;
     let secondsAgo = 0;
+
+    function setControlsVisible(visible, autoHide = true) {
+      const stage = document.getElementById("playerStage");
+      controlsVisible = visible;
+      stage.classList.toggle("controls-hidden", !visible);
+      clearTimeout(hideControlsTimer);
+      if (visible && autoHide && isPlaying && !isLocked) {
+        hideControlsTimer = setTimeout(() => {
+          setControlsVisible(false, false);
+        }, 3500);
+      }
+    }
 
     function showCenterBadge(htmlText) {
       const badge = document.getElementById("playerCenterBadge");
@@ -658,7 +681,10 @@
       activeMatch = matchObj;
       activeSubtab = "facts";
       secondsAgo = 0;
+      isLocked = false;
+      document.getElementById("lockOverlayBtn").textContent = "🔒";
       exitRotatedStage();
+      setControlsVisible(true, false);
 
       document.getElementById("homeView").classList.add("hidden");
       document.getElementById("bottomDock").classList.add("hidden");
@@ -830,9 +856,21 @@
       }
       isPlaying = false;
       document.getElementById("centerPlayBtn").textContent = "▶";
+      setControlsVisible(true, false);
     }
 
+    // Tap anywhere on player stage to show/hide all overlay controls
+    document.getElementById("playerStage").addEventListener("click", (e) => {
+      if (e.target.closest("button") || e.target.closest("input")) return;
+      if (isLocked) {
+        showCenterBadge("🔒 Locked");
+        return;
+      }
+      setControlsVisible(!controlsVisible, true);
+    });
+
     document.getElementById("backToHomeBtn").addEventListener("click", () => {
+      clearTimeout(hideControlsTimer);
       if (tickerInterval) clearInterval(tickerInterval);
       exitRotatedStage();
       if (document.fullscreenElement && document.exitFullscreen) {
@@ -849,9 +887,18 @@
       document.getElementById("bottomDock").classList.remove("hidden");
     });
 
-    document.getElementById("gridViewBtn").addEventListener("click", () => showCenterBadge("Multi-View"));
-    document.getElementById("settingsBtn").addEventListener("click", () => showCenterBadge("1080p Auto"));
-    document.getElementById("castBtn").addEventListener("click", () => showCenterBadge("Cast Ready"));
+    document.getElementById("gridViewBtn").addEventListener("click", () => {
+      showCenterBadge("Multi-View");
+      setControlsVisible(true, true);
+    });
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      showCenterBadge("1080p Auto");
+      setControlsVisible(true, true);
+    });
+    document.getElementById("castBtn").addEventListener("click", () => {
+      showCenterBadge("Cast Ready");
+      setControlsVisible(true, true);
+    });
 
     document.getElementById("fitToggleBtn").addEventListener("click", () => {
       const video = document.getElementById("detailVideo");
@@ -865,6 +912,7 @@
         video.classList.add("object-contain");
         showCenterBadge("Fill");
       }
+      setControlsVisible(true, true);
     });
 
     async function enterLandscapeMode() {
@@ -901,6 +949,7 @@
           showCenterBadge("Landscape");
         }
       }
+      setControlsVisible(true, true);
     });
 
     document.addEventListener("fullscreenchange", () => {
@@ -915,10 +964,12 @@
         video.pause();
         isPlaying = false;
         document.getElementById("centerPlayBtn").textContent = "▶";
+        setControlsVisible(true, false);
       } else {
         video.play().catch(() => {});
         isPlaying = true;
         document.getElementById("centerPlayBtn").textContent = "❚❚";
+        setControlsVisible(true, true);
       }
     });
 
@@ -926,12 +977,14 @@
       const video = document.getElementById("detailVideo");
       video.currentTime = Math.max(0, (video.currentTime || 0) - 10);
       showCenterBadge("⏮ -10s");
+      setControlsVisible(true, true);
     });
 
     document.getElementById("forwardBtn").addEventListener("click", () => {
       const video = document.getElementById("detailVideo");
       video.currentTime = (video.currentTime || 0) + 10;
       showCenterBadge("⏭ +10s");
+      setControlsVisible(true, true);
     });
 
     document.getElementById("toggleAudioBtn").addEventListener("click", (e) => {
@@ -940,6 +993,7 @@
       const volPct = video.muted ? 0 : Math.round((video.volume || 1) * 100);
       e.currentTarget.textContent = video.muted ? "🔇" : "🔊";
       showCenterBadge(`🔊 ${volPct}%`);
+      setControlsVisible(true, true);
     });
 
     document.getElementById("pipBtn").addEventListener("click", async () => {
@@ -951,14 +1005,19 @@
           await video.requestPictureInPicture();
         }
       } catch (_) {}
+      setControlsVisible(true, true);
     });
 
     document.getElementById("lockOverlayBtn").addEventListener("click", (e) => {
       isLocked = !isLocked;
-      document.getElementById("playerCenterControls").style.opacity = isLocked ? "0.2" : "1";
-      document.getElementById("playerBottomControls").style.opacity = isLocked ? "0.35" : "1";
       e.currentTarget.textContent = isLocked ? "🔓" : "🔒";
-      showCenterBadge(isLocked ? "🔒 Locked" : "🔓 Unlocked");
+      if (isLocked) {
+        setControlsVisible(false, false);
+        showCenterBadge("🔒 Locked");
+      } else {
+        setControlsVisible(true, true);
+        showCenterBadge("🔓 Unlocked");
+      }
     });
 
     document.querySelectorAll(".match-subtab").forEach(btn => {
