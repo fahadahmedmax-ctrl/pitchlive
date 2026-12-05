@@ -43,14 +43,11 @@
     <div id="panelBox" class="hidden space-y-5">
       <div class="bg-white border border-rose-200 rounded-3xl p-5 shadow-lg space-y-3">
         <h2 class="text-base font-extrabold text-slate-900">+ Add New Match</h2>
-        <p class="text-[11px] text-slate-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-          💡 দেশের নাম লিখলেই পতাকা আসবে। Football-এ Score ফাঁকা রাখলে <b>0 - 0</b> হবে; Cricket-এ ফাঁকা রাখলে <b>VS</b> হবে বা স্কোর লিখলে (যেমন <b>165/4</b>) সেটিই দেখাবে।
-        </p>
 
         <div class="grid grid-cols-2 gap-2">
           <select id="mSport" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
-            <option value="football">⚽ Football</option>
             <option value="cricket">🏏 Cricket</option>
+            <option value="football">⚽ Football</option>
           </select>
           <select id="mStatus" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
             <option value="live">● Live</option>
@@ -58,15 +55,28 @@
           </select>
         </div>
 
-        <input type="text" id="mLeague" placeholder="League / Match Title (optional)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mLeague" placeholder="League / Series Name (e.g. Test Series)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
 
         <div class="grid grid-cols-2 gap-2">
           <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Bangladesh)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. India)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Sri Lanka)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
 
-        <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or 165/4 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
-        <input type="url" id="mStream" placeholder="Stream URL (.m3u8 or .mp4)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mScore" placeholder="Score / Time (Cricket ফাঁকা রাখলে VS দেখাবে)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+
+        <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-2">
+          <p class="text-[11px] font-extrabold text-rose-700">📺 Channel 1 (Main Stream)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="ch1Name" placeholder="Name (e.g. WILLOW HD)" class="col-span-1 border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
+            <input type="text" id="ch1Url" placeholder="Stream URL / iframe link" class="col-span-2 border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
+          </div>
+
+          <p class="text-[11px] font-extrabold text-slate-700 pt-1">📺 Channel 2 (Backup — Optional)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="ch2Name" placeholder="Name (e.g. SERVER 2)" class="col-span-1 border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
+            <input type="text" id="ch2Url" placeholder="Backup URL (optional)" class="col-span-2 border border-slate-300 rounded-xl px-2.5 py-2 text-xs bg-white" />
+          </div>
+        </div>
 
         <button type="button" id="saveMatchBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
           Publish Match
@@ -150,27 +160,35 @@
       const sport = document.getElementById("mSport").value;
       const status = document.getElementById("mStatus").value;
       const scoreInput = (document.getElementById("mScore").value || "").trim();
+      const defaultScore = sport === "cricket" ? "VS" : (status === "live" ? "0 - 0" : "VS");
 
-      const defaultScore = sport === "cricket"
-        ? (status === "live" ? "VS" : "VS")
-        : (status === "live" ? "0 - 0" : "VS");
+      const ch1Name = (document.getElementById("ch1Name").value || "").trim() || "LIVE HD";
+      const ch1Url = (document.getElementById("ch1Url").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+      const ch2Name = (document.getElementById("ch2Name").value || "").trim();
+      const ch2Url = (document.getElementById("ch2Url").value || "").trim();
+
+      const streams = [{ name: ch1Name.toUpperCase(), url: ch1Url }];
+      if (ch2Url) {
+        streams.push({ name: (ch2Name || "SERVER 2").toUpperCase(), url: ch2Url });
+      }
 
       try {
         await addDoc(collection(db, "matches"), {
           sport,
           status,
-          league: (document.getElementById("mLeague").value || "").trim() || (sport === "cricket" ? "International Cricket" : "Football Match"),
+          league: (document.getElementById("mLeague").value || "").trim() || (sport === "cricket" ? "Live Cricket" : "Live Football"),
           team1,
           team2,
           score: scoreInput || defaultScore,
           clock: status === "live" ? "LIVE" : "Coming Soon",
           schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
-          channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
-          streamUrl: (document.getElementById("mStream").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          channels: streams.map(s => s.name),
+          streams,
+          streamUrl: ch1Url,
           createdAt: Date.now()
         });
 
-        ["mLeague", "mTeam1", "mTeam2", "mScore", "mStream"].forEach(id => {
+        ["mLeague", "mTeam1", "mTeam2", "mScore", "ch1Name", "ch1Url", "ch2Name", "ch2Url"].forEach(id => {
           document.getElementById(id).value = "";
         });
         alert("ম্যাচ লাইভ হয়েছে!");
@@ -201,7 +219,7 @@
         <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2.5 text-xs">
           <div>
             <p class="font-bold text-slate-900">${m.team1} vs ${m.team2}</p>
-            <p class="text-[11px] text-slate-600">${m.sport.toUpperCase()} • ${m.status.toUpperCase()} • ${m.score}</p>
+            <p class="text-[11px] text-slate-600">${m.sport.toUpperCase()} • ${m.channels ? m.channels.join(", ") : "LIVE"}</p>
           </div>
           <button type="button" data-del="${m.id}" class="del-btn px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700">
             Delete
