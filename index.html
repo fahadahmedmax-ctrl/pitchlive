@@ -23,18 +23,18 @@
     }
 
     .white-glass {
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.09);
       box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .white-pill {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(15, 23, 42, 0.1);
+      border: 1px solid rgba(15, 23, 42, 0.12);
       color: #1e293b;
       transition: all 0.2s ease;
       cursor: pointer;
@@ -48,7 +48,7 @@
     }
 
     .white-glass-card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 100%);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.95);
@@ -64,13 +64,13 @@
     }
 
     .status-live-pill {
-      background: rgba(244, 63, 94, 0.12);
+      background: rgba(244, 63, 94, 0.14);
       border: 1px solid rgba(244, 63, 94, 0.35);
       color: #e11d48;
     }
 
     .status-coming-pill {
-      background: rgba(2, 132, 199, 0.12);
+      background: rgba(2, 132, 199, 0.14);
       border: 1px solid rgba(2, 132, 199, 0.32);
       color: #0369a1;
     }
@@ -103,7 +103,7 @@
     }
 
     .white-dock {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(22px) saturate(200%);
       -webkit-backdrop-filter: blur(22px) saturate(200%);
       border: 1px solid rgba(255, 255, 255, 0.95);
@@ -160,7 +160,6 @@
   </style>
 </head>
 <body>
-  <!-- Top White Glass Header -->
   <header class="sticky top-0 z-30 white-glass border-x-0 border-t-0 px-4 py-3.5">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -177,7 +176,6 @@
     </div>
   </header>
 
-  <!-- Main Home Container -->
   <main id="homeView" class="max-w-4xl mx-auto px-4 pt-5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -207,7 +205,6 @@
     <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
   </main>
 
-  <!-- Floating White Glass Bottom Dock -->
   <nav id="bottomDock" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md white-dock rounded-full px-4 py-2.5 z-30 flex items-center justify-around">
     <button type="button" id="dock-live" class="flex flex-col items-center gap-0.5 text-rose-600 hover:scale-105 transition cursor-pointer">
       <span class="text-lg">📺</span>
@@ -227,10 +224,8 @@
     </button>
   </nav>
 
-  <!-- Full Match & Stream Detail View (Opened on Card Tap) -->
   <section id="matchDetailView" class="hidden max-w-2xl mx-auto px-3 sm:px-4 pt-3 pb-16">
     <div class="bg-[#0b0d17] text-white rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
-      <!-- Top Dual Player Banner -->
       <div id="playerStage" class="relative w-full h-56 sm:h-64 bg-gradient-to-r from-blue-950 via-zinc-700 to-rose-950 overflow-hidden select-none">
         <div class="absolute inset-0 grid grid-cols-3">
           <div id="leftPlayerPane" class="bg-gradient-to-b from-blue-700/80 to-blue-950 flex flex-col items-center justify-end p-2">
@@ -251,7 +246,6 @@
 
           <div class="flex items-center gap-3 text-sm bg-black/35 px-3 py-1.5 rounded-full">
             <button type="button" id="toggleAudioBtn" class="cursor-pointer" title="Mute/Unmute">🔊</button>
-            <button type="button" id="pipBtn" class="cursor-pointer" title="Mini Mode">⧉</button>
             <button type="button" id="lockOverlayBtn" class="cursor-pointer" title="Lock Controls">🔒</button>
           </div>
         </div>
@@ -274,10 +268,8 @@
         </div>
       </div>
 
-      <!-- Broadcast / Server Pills Row -->
       <div id="channelPillsRow" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-3 bg-[#121524] border-b border-white/10"></div>
 
-      <!-- Match Score & Info Inside Detail View -->
       <div class="p-3.5">
         <div id="detailScoreCard" class="dark-detail-card p-5 text-center"></div>
 
@@ -301,59 +293,58 @@
     </div>
   </section>
 
-  <!-- Admin Panel Modal -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="white-glass text-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl">
+    <div class="bg-white/95 backdrop-blur-xl text-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-extrabold">🔒 Admin Panel</h3>
-        <button type="button" id="closeAdminBtn" class="w-8 h-8 rounded-full white-pill flex items-center justify-center text-sm hover:bg-white">✕</button>
+        <button type="button" id="closeAdminBtn" class="w-8 h-8 rounded-full white-pill flex items-center justify-center text-sm hover:bg-slate-100">✕</button>
       </div>
 
       <div id="adminLockView">
         <p class="text-xs text-slate-600 mb-3">নতুন ম্যাচ বা লাইভ স্ট্রিম যোগ করতে পাসকোড দিন:</p>
         <input type="password" id="adminPassInput" placeholder="Enter Passcode (2814)"
-          class="w-full white-glass rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none" />
+          class="w-full border border-slate-300 bg-white rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-slate-900" />
         <button type="button" id="unlockAdminBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 cursor-pointer">
           Unlock Panel
         </button>
       </div>
 
       <div id="adminFormView" class="hidden space-y-3">
-        <p class="text-[11px] text-slate-700 white-glass rounded-xl p-2.5">
+        <p class="text-[11px] text-slate-700 bg-slate-100 border border-slate-200 rounded-xl p-2.5">
           💡 দেশের বা ক্লাবের নাম লিখলেই পতাকা/লোগো চলে আসবে, এবং <b>Live</b> বা <b>Coming</b> দিলে ঠিক সেটাই দেখাবে।
         </p>
 
         <div class="grid grid-cols-2 gap-2">
-          <select id="mSport" class="white-glass rounded-xl px-3 py-2 text-xs font-semibold">
+          <select id="mSport" class="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold">
             <option value="football">⚽ Football</option>
             <option value="cricket">🏏 Cricket</option>
           </select>
-          <select id="mStatus" class="white-glass rounded-xl px-3 py-2 text-xs font-semibold">
+          <select id="mStatus" class="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold">
             <option value="live">● Live</option>
             <option value="coming">⏳ Coming</option>
           </select>
         </div>
 
-        <input type="text" id="mLeague" placeholder="League Name (e.g. English Premier League)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mLeague" placeholder="League Name (e.g. English Premier League)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
 
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Chelsea or Bangladesh)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Liverpool or Sri Lanka)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Chelsea or Bangladesh)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Liverpool or Sri Lanka)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. 45' or 8:00 PM)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. 45' or 8:00 PM)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
         </div>
 
-        <input type="text" id="mChannels" placeholder="Channels (e.g. FUBO SPORTS, PEACOCK, TNT SPORTS)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
-        <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full white-glass rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mChannels" placeholder="Channels (e.g. FUBO SPORTS, PEACOCK, TNT SPORTS)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
+        <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
 
         <div class="flex items-center gap-2 pt-1">
           <button type="button" id="addMatchBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
             + Add Match
           </button>
-          <button type="button" id="resetMatchesBtn" class="px-3.5 py-2.5 rounded-xl white-pill text-slate-700 font-bold text-xs cursor-pointer">
+          <button type="button" id="resetMatchesBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer">
             Reset
           </button>
         </div>
@@ -418,4 +409,6 @@
         `;
       }
       if (clubLogos[clean]) {
-   
+        return `
+          <div class="club-box mx-auto mb-2">
+            <img src="${clubLogos[clean]}" alt="${
