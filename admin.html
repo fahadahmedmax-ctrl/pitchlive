@@ -44,7 +44,7 @@
       <div class="bg-white border border-rose-200 rounded-3xl p-5 shadow-lg space-y-3">
         <h2 class="text-base font-extrabold text-slate-900">+ Add New Match</h2>
         <p class="text-[11px] text-slate-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-          💡 দেশের নাম লিখলেই পতাকা আসবে। Live দিলে স্কোর ফাঁকা রাখলেও অটো <b>0 - 0</b> হয়ে যাবে।
+          💡 দেশের নাম লিখলেই পতাকা আসবে। Football-এ Score ফাঁকা রাখলে <b>0 - 0</b> হবে; Cricket-এ ফাঁকা রাখলে <b>VS</b> হবে বা স্কোর লিখলে (যেমন <b>165/4</b>) সেটিই দেখাবে।
         </p>
 
         <div class="grid grid-cols-2 gap-2">
@@ -65,7 +65,7 @@
           <input type="text" id="mTeam2" placeholder="Team 2 (e.g. India)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
 
-        <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or 165/4 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         <input type="url" id="mStream" placeholder="Stream URL (.m3u8 or .mp4)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
 
         <button type="button" id="saveMatchBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
@@ -151,6 +151,10 @@
       const status = document.getElementById("mStatus").value;
       const scoreInput = (document.getElementById("mScore").value || "").trim();
 
+      const defaultScore = sport === "cricket"
+        ? (status === "live" ? "VS" : "VS")
+        : (status === "live" ? "0 - 0" : "VS");
+
       try {
         await addDoc(collection(db, "matches"), {
           sport,
@@ -158,7 +162,7 @@
           league: (document.getElementById("mLeague").value || "").trim() || (sport === "cricket" ? "International Cricket" : "Football Match"),
           team1,
           team2,
-          score: scoreInput || (status === "live" ? "0 - 0" : "VS"),
+          score: scoreInput || defaultScore,
           clock: status === "live" ? "LIVE" : "Coming Soon",
           schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
           channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
@@ -197,7 +201,7 @@
         <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2.5 text-xs">
           <div>
             <p class="font-bold text-slate-900">${m.team1} vs ${m.team2}</p>
-            <p class="text-[11px] text-slate-600">${m.status.toUpperCase()} • ${m.score}</p>
+            <p class="text-[11px] text-slate-600">${m.sport.toUpperCase()} • ${m.status.toUpperCase()} • ${m.score}</p>
           </div>
           <button type="button" data-del="${m.id}" class="del-btn px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700">
             Delete
