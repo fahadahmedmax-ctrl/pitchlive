@@ -198,10 +198,10 @@
         <span class="text-xl font-extrabold tracking-tight text-slate-900">Pitch<span class="text-rose-600">Live</span></span>
       </div>
 
-      <button type="button" id="adminBtn" class="white-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-rose-50">
-        <span>🔒</span>
-        <span>Admin Panel</span>
-      </button>
+      <a id="downloadAppBtn" href="#app-download" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-rose-700 transition shadow">
+        <span>📲</span>
+        <span>Download App</span>
+      </a>
     </div>
   </header>
 
@@ -255,7 +255,6 @@
 
   <section id="matchDetailView" class="hidden max-w-2xl mx-auto px-3 sm:px-4 pt-3 pb-16">
     <div class="bg-white text-slate-900 rounded-3xl overflow-hidden border border-slate-200 shadow-xl">
-      <!-- Player Stage (Tap screen to toggle all controls on/off) -->
       <div id="playerStage" class="relative w-full h-56 sm:h-64 bg-black overflow-hidden select-none">
         <video id="detailVideo" class="w-full h-full object-cover bg-black" playsinline></video>
 
@@ -263,7 +262,6 @@
           <span>Fit</span>
         </div>
 
-        <!-- Top Controls Row -->
         <div id="playerTopControls" class="player-overlay-group absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3.5 pt-3 text-white bg-gradient-to-b from-black/70 to-transparent pb-4">
           <button type="button" id="backToHomeBtn" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-lg cursor-pointer" title="Back">
             ←
@@ -278,7 +276,6 @@
           </div>
         </div>
 
-        <!-- Center Controls Row -->
         <div id="playerCenterControls" class="player-overlay-group absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center gap-7">
           <button type="button" id="fitToggleBtn" class="text-white/95 hover:scale-110 transition text-lg font-bold cursor-pointer" title="Fit / Fill">⤢</button>
           <button type="button" id="rewindBtn" class="text-white/95 hover:scale-110 transition text-xl font-bold cursor-pointer" title="-10s">⏮</button>
@@ -289,7 +286,6 @@
           <button type="button" id="rotateScreenBtn" class="text-white/95 hover:scale-110 transition text-lg font-bold cursor-pointer" title="Rotate / Expand">⛶</button>
         </div>
 
-        <!-- Bottom Timeline, Red Scrubber & Volume -->
         <div id="playerBottomControls" class="player-overlay-group absolute bottom-0 inset-x-0 z-20 px-3.5 pb-2 pt-5 bg-gradient-to-t from-black/85 to-transparent">
           <div class="flex items-center justify-between text-[11px] font-bold text-white/95 mb-1">
             <span id="currentTimeLabel">04:18</span>
@@ -302,10 +298,8 @@
         </div>
       </div>
 
-      <!-- Broadcast / Channel Pills Row -->
       <div id="channelPillsRow" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar px-3.5 py-3 bg-[#fff5f6] border-b border-rose-100"></div>
 
-      <!-- White & Red Match Card + Subtabs -->
       <div class="p-3.5 bg-white">
         <div id="detailScoreCard" class="red-white-detail-card p-5 text-center"></div>
 
@@ -329,79 +323,35 @@
     </div>
   </section>
 
-  <!-- Admin Panel Modal -->
-  <div id="adminModal" style="display:none;" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold">🔒 Admin <span class="text-rose-600">Panel</span></h3>
-        <button type="button" id="closeAdminBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm cursor-pointer">✕</button>
-      </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, query, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      <div id="adminLockView">
-        <p class="text-xs text-slate-600 mb-3">নতুন ম্যাচ বা লাইভ স্ট্রিম যোগ করতে পাসকোড দিন:</p>
-        <input type="password" id="adminPassInput" placeholder="Enter Passcode (2814)"
-          class="w-full border border-slate-300 bg-white rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-rose-600" />
-        <button type="button" id="unlockAdminBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
-          Unlock Panel
-        </button>
-      </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYsb0OZT2OfLN1oTgeD5GhLVd-KJd8xDU",
+      authDomain: "pitchlive07.firebaseapp.com",
+      projectId: "pitchlive07",
+      storageBucket: "pitchlive07.firebasestorage.app",
+      messagingSenderId: "141588271552",
+      appId: "1:141588271552:web:36f9fb54de64306951f825",
+      measurementId: "G-5GWJSQGN65"
+    };
 
-      <div id="adminFormView" style="display:none;" class="space-y-3">
-        <p class="text-[11px] text-slate-800 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
-          💡 দেশের বা ক্লাবের নাম লিখলেই পতাকা/লোগো চলে আসবে, এবং <b>Live</b> বা <b>Coming</b> দিলে ঠিক সেটাই দেখাবে।
-        </p>
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-        <div class="grid grid-cols-2 gap-2">
-          <select id="mSport" class="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold">
-            <option value="football">⚽ Football</option>
-            <option value="cricket">🏏 Cricket</option>
-          </select>
-          <select id="mStatus" class="border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs font-semibold">
-            <option value="live">● Live</option>
-            <option value="coming">⏳ Coming</option>
-          </select>
-        </div>
-
-        <input type="text" id="mLeague" placeholder="League Name (e.g. English Premier League)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Manchester United)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Coventry)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mScore" placeholder="Score / Time (e.g. VS or 1 - 0)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. Kicks off in 05m 20s)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-        </div>
-
-        <input type="text" id="mChannels" placeholder="Channels (e.g. PEACOCK, FUBO SPORTS, SERVER)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-        <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
-
-        <div class="flex items-center gap-2 pt-1">
-          <button type="button" id="addMatchBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
-            + Add Match
-          </button>
-          <button type="button" id="resetMatchesBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 cursor-pointer">
-            Reset
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
     const countryCodes = {
-      "bangladesh": "bd", "bangladesh w": "bd", "ban": "bd",
-      "singapore": "sg", "singapore w": "sg", "sin": "sg",
-      "india": "in", "india w": "in", "ind": "in",
-      "pakistan": "pk", "pakistan w": "pk", "pak": "pk",
-      "sri lanka": "lk", "sri lanka w": "lk", "sl": "lk",
-      "australia": "au", "australia w": "au", "aus": "au",
-      "england": "gb-eng", "england w": "gb-eng", "eng": "gb-eng",
+      "bangladesh": "bd", "bnagladesh": "bd", "bngladesh": "bd", "bangaladesh": "bd", "ban": "bd",
+      "india": "in", "indea": "in", "indya": "in", "ind": "in",
+      "pakistan": "pk", "pakisthan": "pk", "pak": "pk",
+      "sri lanka": "lk", "srilanka": "lk", "sl": "lk",
+      "australia": "au", "astrelia": "au", "aus": "au",
+      "england": "gb-eng", "eng": "gb-eng",
       "new zealand": "nz", "nz": "nz",
       "south africa": "za", "sa": "za",
       "afghanistan": "af", "afg": "af",
       "nepal": "np", "nep": "np",
+      "singapore": "sg", "sin": "sg",
       "argentina": "ar", "arg": "ar",
       "brazil": "br", "bra": "br",
       "france": "fr", "fra": "fr",
@@ -429,23 +379,28 @@
       "liverpool": "https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
       "arsenal": "https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg",
       "manchester city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
-      "man city": "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
       "real madrid": "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
       "barcelona": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
-      "fc barcelona": "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
       "bayern munich": "https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg",
-      "psg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
-      "inter miami": "https://upload.wikimedia.org/wikipedia/en/5/5c/Inter_Miami_CF_logo.svg",
-      "al nassr": "https://upload.wikimedia.org/wikipedia/en/9/9d/Al_Nassr_FC_Logo.svg"
+      "psg": "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg"
     };
+
+    function resolveCountryCode(rawName) {
+      const clean = (rawName || "").toLowerCase().replace(/\bw\b|\bwomen\b/g, "").replace(/[^a-z\s]/g, "").trim();
+      if (countryCodes[clean]) return countryCodes[clean];
+      for (const [key, code] of Object.entries(countryCodes)) {
+        if (clean.length >= 3 && (clean.includes(key) || key.includes(clean))) return code;
+      }
+      return null;
+    }
 
     function getTeamBadgeHTML(teamName) {
       const clean = (teamName || "").toLowerCase().trim();
-      if (countryCodes[clean]) {
-        const code = countryCodes[clean];
+      const flagCode = resolveCountryCode(teamName);
+      if (flagCode) {
         return `
           <div class="flag-box mx-auto mb-2">
-            <img src="https://flagcdn.com/w160/${code}.png" alt="${teamName}" class="w-full h-full object-cover" />
+            <img src="https://flagcdn.com/w160/${flagCode}.png" alt="${teamName}" class="w-full h-full object-cover" />
           </div>
         `;
       }
@@ -464,72 +419,7 @@
       `;
     }
 
-    const defaultMatches = [
-      {
-        id: 1,
-        sport: "football",
-        status: "coming",
-        league: "English Premier League",
-        team1: "Manchester United",
-        team2: "Coventry",
-        score: "VS",
-        clock: "Kicks off in 05m 20s",
-        highlightEvent: "",
-        schedule: "Sat, Dec 5 • 10:00 PM",
-        channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      },
-      {
-        id: 2,
-        sport: "football",
-        status: "live",
-        league: "Italy Serie A",
-        team1: "Monza",
-        team2: "Como",
-        score: "1 - 0",
-        clock: "55'",
-        highlightEvent: "Varela 29'",
-        schedule: "Sat, Dec 5 • 8:00 PM",
-        channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      },
-      {
-        id: 3,
-        sport: "cricket",
-        status: "live",
-        league: "ICC T20 Series",
-        team1: "Bangladesh",
-        team2: "Sri Lanka",
-        score: "174/5",
-        clock: "18.4 ov",
-        highlightEvent: "Mirpur Stadium",
-        schedule: "Live • Mirpur",
-        channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      },
-      {
-        id: 4,
-        sport: "football",
-        status: "coming",
-        league: "Women's Friendlies",
-        team1: "Singapore W",
-        team2: "Bangladesh W",
-        score: "VS",
-        clock: "Coming Soon",
-        highlightEvent: "International Friendly",
-        schedule: "Sat, Dec 5 • 8:30 PM",
-        channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
-        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      }
-    ];
-
-    const STORAGE_KEY = "pitchlive_white_red_black_v1";
-    let matches = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultMatches];
-    if (!Array.isArray(matches) || !matches.length) {
-      matches = [...defaultMatches];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
-    }
-
+    let matches = [];
     let currentSport = "all";
     let currentStatus = "all";
     let activeMatch = null;
@@ -544,15 +434,37 @@
     let hideControlsTimer = null;
     let secondsAgo = 0;
 
+    async function loadAppDownloadLink() {
+      const btn = document.getElementById("downloadAppBtn");
+      try {
+        const snap = await getDoc(doc(db, "settings", "app"));
+        if (snap.exists() && snap.data().apkUrl) {
+          btn.href = snap.data().apkUrl;
+          btn.setAttribute("download", "PitchLive.apk");
+          return;
+        }
+      } catch (_) {}
+      btn.addEventListener("click", (e) => {
+        if (btn.getAttribute("href") === "#app-download") {
+          e.preventDefault();
+          alert("PitchLive Android App শীঘ্রই আসছে!");
+        }
+      });
+    }
+
+    const q = query(collection(db, "matches"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      matches = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderMatches();
+    });
+
     function setControlsVisible(visible, autoHide = true) {
       const stage = document.getElementById("playerStage");
       controlsVisible = visible;
       stage.classList.toggle("controls-hidden", !visible);
       clearTimeout(hideControlsTimer);
       if (visible && autoHide && isPlaying && !isLocked) {
-        hideControlsTimer = setTimeout(() => {
-          setControlsVisible(false, false);
-        }, 3500);
+        hideControlsTimer = setTimeout(() => setControlsVisible(false, false), 3500);
       }
     }
 
@@ -583,23 +495,23 @@
     }
 
     function renderMatches() {
-      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const queryText = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const grid = document.getElementById("matchesGrid");
 
       const filtered = matches.filter(m => {
         const matchSport = currentSport === "all" || m.sport === currentSport;
         const matchStatus = currentStatus === "all" || m.status === currentStatus;
-        const matchQuery = !query ||
-          (m.team1 || "").toLowerCase().includes(query) ||
-          (m.team2 || "").toLowerCase().includes(query) ||
-          (m.league || "").toLowerCase().includes(query);
+        const matchQuery = !queryText ||
+          (m.team1 || "").toLowerCase().includes(queryText) ||
+          (m.team2 || "").toLowerCase().includes(queryText) ||
+          (m.league || "").toLowerCase().includes(queryText);
         return matchSport && matchStatus && matchQuery;
       });
 
       document.getElementById("matchCount").textContent = `${filtered.length} matches`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-8 text-center text-slate-700 text-sm font-semibold">কোনো ম্যাচ পাওয়া যায়নি।</div>`;
+        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-8 text-center text-slate-700 text-sm font-semibold">এখনো কোনো ম্যাচ যুক্ত করা হয়নি।</div>`;
         return;
       }
 
@@ -609,7 +521,7 @@
           ? `<span class="status-live-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
                <span>● LIVE</span>
                <span>•</span>
-               <span>${m.clock}</span>
+               <span>${m.clock || "LIVE"}</span>
              </span>`
           : `<span class="status-coming-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
                <span>⏳ COMING</span>
@@ -617,11 +529,6 @@
 
         return `
           <div data-match-id="${m.id}" class="open-match-card white-glass-card p-5 flex flex-col items-center text-center relative cursor-pointer">
-            <button type="button" data-delete-id="${m.id}" title="Delete Match"
-              class="delete-match-btn absolute top-3.5 right-3.5 w-7 h-7 rounded-full white-pill text-xs text-slate-800 flex items-center justify-center hover:text-rose-600">
-              ✕
-            </button>
-
             <div class="mb-3">${badge}</div>
 
             <div class="w-full grid grid-cols-3 items-center gap-2 my-1">
@@ -632,7 +539,7 @@
 
               <div class="flex flex-col items-center justify-center">
                 <div class="text-2xl sm:text-3xl font-extrabold tracking-wider text-rose-600">${m.score}</div>
-                <span class="text-[11px] text-slate-600 mt-1 font-semibold">${isLive ? "Tap to Watch" : m.clock}</span>
+                <span class="text-[11px] text-slate-600 mt-1 font-semibold">${isLive ? "Tap to Watch" : (m.clock || "Coming Soon")}</span>
               </div>
 
               <div>
@@ -655,25 +562,13 @@
           if (obj) openMatchDetail(obj);
         });
       });
-
-      document.querySelectorAll(".delete-match-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const idNum = Number(btn.dataset.deleteId);
-          matches = matches.filter(item => item.id !== idNum);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
-          renderMatches();
-        });
-      });
     }
 
     function exitRotatedStage() {
       isRotated = false;
       document.getElementById("playerStage").classList.remove("is-rotated");
       try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
       } catch (_) {}
     }
 
@@ -692,7 +587,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       const isLive = matchObj.status === "live";
-      const topStatusText = isLive ? `● LIVE • ${matchObj.clock}` : `${matchObj.clock}`;
+      const topStatusText = isLive ? `● LIVE • ${matchObj.clock || "LIVE"}` : `⏳ ${matchObj.clock || "Coming Soon"}`;
 
       document.getElementById("detailScoreCard").innerHTML = `
         <div class="mb-3">
@@ -709,8 +604,7 @@
 
           <div class="flex flex-col items-center">
             <div class="text-3xl font-extrabold tracking-wider text-rose-600">${matchObj.score}</div>
-            ${matchObj.highlightEvent ? `<p class="text-xs text-slate-700 mt-1.5 font-semibold">${matchObj.highlightEvent}</p>` : ""}
-            <span class="text-sm mt-1">${matchObj.sport === "cricket" ? "🏏" : "⚽"}</span>
+            <span class="text-sm mt-1.5">${matchObj.sport === "cricket" ? "🏏" : "⚽"}</span>
           </div>
 
           <div>
@@ -791,7 +685,6 @@
               <p class="text-sm font-extrabold text-rose-600 mt-1">45%</p>
             </div>
           </div>
-
           <div class="pt-3 border-t border-rose-200/70">
             <p class="text-[11px] font-extrabold tracking-widest text-rose-600 uppercase mb-2">MATCH EVENTS</p>
             <div class="flex items-center justify-between text-xs bg-white border border-rose-100 rounded-xl px-3 py-2">
@@ -802,41 +695,13 @@
           </div>
         `;
       } else if (activeSubtab === "lineup") {
-        box.innerHTML = `
-          <p class="text-[11px] font-extrabold tracking-widest text-rose-600 uppercase mb-2">STARTING LINEUP</p>
-          <div class="grid grid-cols-2 gap-3 text-xs text-slate-900">
-            <div class="bg-white border border-rose-100 rounded-xl p-2.5">
-              <p class="font-bold text-slate-900 mb-1">${matchObj.team1}</p>
-              <p class="text-slate-600">Starting XI Confirmed</p>
-            </div>
-            <div class="bg-white border border-rose-100 rounded-xl p-2.5">
-              <p class="font-bold text-slate-900 mb-1">${matchObj.team2}</p>
-              <p class="text-slate-600">Starting XI Confirmed</p>
-            </div>
-          </div>
-        `;
+        box.innerHTML = `<p class="text-xs text-slate-700 font-semibold">${matchObj.team1} vs ${matchObj.team2} — Starting XI</p>`;
       } else if (activeSubtab === "stats") {
-        box.innerHTML = `
-          <p class="text-[11px] font-extrabold tracking-widest text-rose-600 uppercase mb-2">MATCH STATS</p>
-          <div class="space-y-2 text-xs font-semibold">
-            <div class="flex justify-between text-slate-900"><span>48%</span><span class="text-slate-600">Possession</span><span>52%</span></div>
-            <div class="flex justify-between text-slate-900"><span>6</span><span class="text-slate-600">Shots</span><span>8</span></div>
-          </div>
-        `;
+        box.innerHTML = `<p class="text-xs text-slate-700 font-semibold">Possession: 50% - 50% • Shots: 7 - 7</p>`;
       } else if (activeSubtab === "h2h") {
-        box.innerHTML = `
-          <p class="text-[11px] font-extrabold tracking-widest text-rose-600 uppercase mb-2">HEAD TO HEAD</p>
-          <p class="text-xs text-slate-700">Recent meetings between <span class="text-slate-900 font-bold">${matchObj.team1}</span> and <span class="text-slate-900 font-bold">${matchObj.team2}</span> in ${matchObj.league}.</p>
-        `;
+        box.innerHTML = `<p class="text-xs text-slate-700 font-semibold">Head to Head: ${matchObj.team1} vs ${matchObj.team2} (${matchObj.league})</p>`;
       } else {
-        box.innerHTML = `
-          <p class="text-[11px] font-extrabold tracking-widest text-rose-600 uppercase mb-2">MATCH ODDS</p>
-          <div class="grid grid-cols-3 text-center text-xs font-bold">
-            <div class="bg-white border border-rose-200 rounded-xl py-2 text-rose-600">${matchObj.team1}: 3.10</div>
-            <div class="bg-white border border-slate-200 rounded-xl py-2 text-slate-900 mx-1">Draw: 3.15</div>
-            <div class="bg-white border border-rose-200 rounded-xl py-2 text-rose-600">${matchObj.team2}: 2.35</div>
-          </div>
-        `;
+        box.innerHTML = `<p class="text-xs text-rose-600 font-bold">Win Odds • ${matchObj.team1}: 2.40 | Draw: 3.20 | ${matchObj.team2}: 2.85</p>`;
       }
     }
 
@@ -859,7 +724,6 @@
       setControlsVisible(true, false);
     }
 
-    // Tap anywhere on player stage to show/hide all overlay controls
     document.getElementById("playerStage").addEventListener("click", (e) => {
       if (e.target.closest("button") || e.target.closest("input")) return;
       if (isLocked) {
@@ -887,31 +751,16 @@
       document.getElementById("bottomDock").classList.remove("hidden");
     });
 
-    document.getElementById("gridViewBtn").addEventListener("click", () => {
-      showCenterBadge("Multi-View");
-      setControlsVisible(true, true);
-    });
-    document.getElementById("settingsBtn").addEventListener("click", () => {
-      showCenterBadge("1080p Auto");
-      setControlsVisible(true, true);
-    });
-    document.getElementById("castBtn").addEventListener("click", () => {
-      showCenterBadge("Cast Ready");
-      setControlsVisible(true, true);
-    });
+    document.getElementById("gridViewBtn").addEventListener("click", () => { showCenterBadge("Multi-View"); setControlsVisible(true, true); });
+    document.getElementById("settingsBtn").addEventListener("click", () => { showCenterBadge("1080p Auto"); setControlsVisible(true, true); });
+    document.getElementById("castBtn").addEventListener("click", () => { showCenterBadge("Cast Ready"); setControlsVisible(true, true); });
 
     document.getElementById("fitToggleBtn").addEventListener("click", () => {
       const video = document.getElementById("detailVideo");
       isFitMode = !isFitMode;
-      if (isFitMode) {
-        video.classList.remove("object-contain");
-        video.classList.add("object-cover");
-        showCenterBadge("Fit");
-      } else {
-        video.classList.remove("object-cover");
-        video.classList.add("object-contain");
-        showCenterBadge("Fill");
-      }
+      video.classList.toggle("object-cover", isFitMode);
+      video.classList.toggle("object-contain", !isFitMode);
+      showCenterBadge(isFitMode ? "Fit" : "Fill");
       setControlsVisible(true, true);
     });
 
@@ -936,9 +785,7 @@
           exitRotatedStage();
           return;
         }
-        if (stage.requestFullscreen) {
-          await stage.requestFullscreen();
-        }
+        if (stage.requestFullscreen) await stage.requestFullscreen();
         await enterLandscapeMode();
       } catch (_) {
         if (isRotated) {
@@ -953,9 +800,7 @@
     });
 
     document.addEventListener("fullscreenchange", () => {
-      if (!document.fullscreenElement) {
-        exitRotatedStage();
-      }
+      if (!document.fullscreenElement) exitRotatedStage();
     });
 
     document.getElementById("centerPlayBtn").addEventListener("click", () => {
@@ -999,11 +844,8 @@
     document.getElementById("pipBtn").addEventListener("click", async () => {
       const video = document.getElementById("detailVideo");
       try {
-        if (document.pictureInPictureElement) {
-          await document.exitPictureInPicture();
-        } else if (video.requestPictureInPicture) {
-          await video.requestPictureInPicture();
-        }
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else if (video.requestPictureInPicture) await video.requestPictureInPicture();
       } catch (_) {}
       setControlsVisible(true, true);
     });
@@ -1028,84 +870,6 @@
       });
     });
 
-    const adminModal = document.getElementById("adminModal");
-    const adminLockView = document.getElementById("adminLockView");
-    const adminFormView = document.getElementById("adminFormView");
-    const adminPassInput = document.getElementById("adminPassInput");
-
-    document.getElementById("adminBtn").addEventListener("click", () => {
-      adminModal.style.display = "flex";
-      adminLockView.style.display = "block";
-      adminFormView.style.display = "none";
-      adminPassInput.value = "";
-      adminPassInput.focus();
-    });
-
-    document.getElementById("closeAdminBtn").addEventListener("click", () => {
-      adminModal.style.display = "none";
-    });
-
-    function unlockAdmin() {
-      const pass = (adminPassInput.value || "").trim();
-      if (pass === "2814") {
-        adminLockView.style.display = "none";
-        adminFormView.style.display = "block";
-      } else {
-        alert("ভুল পাসকোড! সঠিক পাসকোড (2814) দিন।");
-      }
-    }
-
-    document.getElementById("unlockAdminBtn").addEventListener("click", unlockAdmin);
-    adminPassInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") unlockAdmin();
-    });
-
-    document.getElementById("addMatchBtn").addEventListener("click", () => {
-      const team1 = (document.getElementById("mTeam1").value || "").trim();
-      const team2 = (document.getElementById("mTeam2").value || "").trim();
-      if (!team1 || !team2) {
-        alert("দয়া করে দুটি দলের নাম লিখুন!");
-        return;
-      }
-
-      const statusVal = document.getElementById("mStatus").value;
-      const rawChannels = (document.getElementById("mChannels").value || "").trim();
-      const parsedChannels = rawChannels
-        ? rawChannels.split(",").map(c => c.trim()).filter(Boolean)
-        : ["PEACOCK", "FUBO SPORTS", "SERVER"];
-
-      const newMatch = {
-        id: Date.now(),
-        sport: document.getElementById("mSport").value,
-        status: statusVal,
-        league: (document.getElementById("mLeague").value || "").trim() || "Match Center",
-        team1,
-        team2,
-        score: (document.getElementById("mScore").value || "").trim() || (statusVal === "live" ? "0 - 0" : "VS"),
-        clock: (document.getElementById("mClock").value || "").trim() || (statusVal === "live" ? "LIVE" : "Coming Soon"),
-        highlightEvent: "",
-        schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
-        channels: parsedChannels,
-        streamUrl: (document.getElementById("mStream").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      };
-
-      matches.unshift(newMatch);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
-
-      ["mLeague", "mTeam1", "mTeam2", "mScore", "mClock", "mChannels", "mStream"].forEach(id => {
-        document.getElementById(id).value = "";
-      });
-
-      renderMatches();
-      adminModal.style.display = "none";
-    });
-
-    document.getElementById("resetMatchesBtn").addEventListener("click", () => {
-      matches = [...defaultMatches];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
-      renderMatches();
-    });
-
     document.getElementById("sport-all").addEventListener("click", () => setSport("all"));
     document.getElementById("sport-cricket").addEventListener("click", () => setSport("cricket"));
     document.getElementById("sport-football").addEventListener("click", () => setSport("football"));
@@ -1121,7 +885,7 @@
 
     document.getElementById("searchInput").addEventListener("input", renderMatches);
 
-    renderMatches();
+    loadAppDownloadLink();
   </script>
 </body>
 </html>
