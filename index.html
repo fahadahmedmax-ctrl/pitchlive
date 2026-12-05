@@ -257,6 +257,7 @@
     <div class="bg-white text-slate-900 rounded-3xl overflow-hidden border border-slate-200 shadow-xl">
       <div id="playerStage" class="relative w-full h-56 sm:h-64 bg-black overflow-hidden select-none">
         <video id="detailVideo" class="w-full h-full object-cover bg-black" playsinline></video>
+        <iframe id="detailIframe" class="hidden w-full h-full border-0 bg-black" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
 
         <div id="playerCenterBadge" class="hidden pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 bg-black/80 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5">
           <span>Fit</span>
@@ -426,6 +427,7 @@
     let activeSubtab = "facts";
     let hlsInstance = null;
     let isPlaying = false;
+    let isIframeMode = false;
     let isLocked = false;
     let controlsVisible = true;
     let isFitMode = true;
@@ -433,6 +435,23 @@
     let tickerInterval = null;
     let hideControlsTimer = null;
     let secondsAgo = 0;
+
+    function extractEmbedUrl(rawInput) {
+      const val = (rawInput || "").trim();
+      if (!val) return "";
+      const srcMatch = val.match(/src\s*=\s*["']([^"']+)["']/i);
+      const url = srcMatch ? srcMatch[1] : val;
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+      }
+      return url;
+    }
+
+    function isDirectVideoFile(url) {
+      const clean = (url || "").split("?")[0].toLowerCase();
+      return clean.endsWith(".m3u8") || clean.endsWith(".mp4") || clean.endsWith(".webm") || clean.endsWith(".ogg");
+    }
 
     async function loadAppDownloadLink() {
       const btn = document.getElementById("downloadAppBtn");
@@ -705,23 +724,43 @@
       }
     }
 
-    function loadDetailStream(url) {
+    function loadDetailStream(rawUrl) {
       const video = document.getElementById("detailVideo");
-      const streamUrl = url || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+      const iframe = document.getElementById("detailIframe");
+      const streamUrl = extractEmbedUrl(rawUrl) || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
       }
-      if (window.Hls && window.Hls.isSupported() && streamUrl.includes(".m3u8")) {
-        hlsInstance = new window.Hls();
-        hlsInstance.loadSource(streamUrl);
-        hlsInstance.attachMedia(video);
+      video.pause();
+
+      if (isDirectVideoFile(streamUrl)) {
+        isIframeMode = false;
+        iframe.src = "about:blank";
+        iframe.classList.add("hidden");
+        video.classList.remove("hidden");
+
+        if (window.Hls && window.Hls.isSupported() && streamUrl.includes(".m3u8")) {
+          hlsInstance = new window.Hls();
+          hlsInstance.loadSource(streamUrl);
+          hlsInstance.attachMedia(video);
+        } else {
+          video.src = streamUrl;
+        }
+        isPlaying = false;
+        document.getElementById("centerPlayBtn").textContent = "▶";
+        setControlsVisible(true, false);
       } else {
-        video.src = streamUrl;
+        isIframeMode = true;
+        video.removeAttribute("src");
+        video.classList.add("hidden");
+        iframe.classList.remove("hidden");
+        iframe.src = streamUrl;
+        isPlaying = true;
+        document.getElementById("centerPlayBtn").textContent = "❚❚";
+        setControlsVisible(false, false);
       }
-      isPlaying = false;
-      document.getElementById("centerPlayBtn").textContent = "▶";
-      setControlsVisible(true, false);
     }
 
     document.getElementById("playerStage").addEventListener("click", (e) => {
@@ -741,7 +780,9 @@
         document.exitFullscreen().catch(() => {});
       }
       const video = document.getElementById("detailVideo");
+      const iframe = document.getElementById("detailIframe");
       video.pause();
+      iframe.src = "about:blank";
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
@@ -804,6 +845,12 @@
     });
 
     document.getElementById("centerPlayBtn").addEventListener("click", () => {
+      if (isIframeMode) {
+        const iframe = document.getElementById("detailIframe");
+        iframe.src = iframe.src;
+        showCenterBadge("↻ Reloaded");
+        return;
+      }
       const video = document.getElementById("detailVideo");
       if (isPlaying) {
         video.pause();
@@ -819,6 +866,7 @@
     });
 
     document.getElementById("rewindBtn").addEventListener("click", () => {
+      if (isIframeMode) return showCenterBadge("Player Controls");
       const video = document.getElementById("detailVideo");
       video.currentTime = Math.max(0, (video.currentTime || 0) - 10);
       showCenterBadge("⏮ -10s");
@@ -826,6 +874,7 @@
     });
 
     document.getElementById("forwardBtn").addEventListener("click", () => {
+      if (isIframeMode) return showCenterBadge("Player Controls");
       const video = document.getElementById("detailVideo");
       video.currentTime = (video.currentTime || 0) + 10;
       showCenterBadge("⏭ +10s");
@@ -833,6 +882,7 @@
     });
 
     document.getElementById("toggleAudioBtn").addEventListener("click", (e) => {
+      if (isIframeMode) return showCenterBadge("Player Audio");
       const video = document.getElementById("detailVideo");
       video.muted = !video.muted;
       const volPct = video.muted ? 0 : Math.round((video.volume || 1) * 100);
@@ -842,6 +892,7 @@
     });
 
     document.getElementById("pipBtn").addEventListener("click", async () => {
+      if (isIframeMode) return showCenterBadge("Not Supported");
       const video = document.getElementById("detailVideo");
       try {
         if (document.pictureInPictureElement) await document.exitPictureInPicture();
