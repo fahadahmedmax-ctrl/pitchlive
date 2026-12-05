@@ -9,73 +9,66 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; }
+
     body {
-      background: radial-gradient(circle at 15% 15%, #1e1b38 0%, #0d0f1a 45%, #170d1e 100%);
-      color: #f8fafc;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+      color: #0f172a;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .bg-glow-1 {
-      position: fixed; top: -100px; left: -100px; width: 340px; height: 340px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
-      pointer-events: none; z-index: 0;
-    }
-    .bg-glow-2 {
-      position: fixed; bottom: 40px; right: -80px; width: 380px; height: 380px;
-      background: radial-gradient(circle, rgba(244, 63, 94, 0.2), transparent 70%);
-      pointer-events: none; z-index: 0;
-    }
-
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.05);
+    /* White Glass Surfaces */
+    .white-glass {
+      background: rgba(255, 255, 255, 0.76);
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
     }
 
-    .glass-card {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 65%, rgba(244, 63, 94, 0.14) 100%);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      transition: all 0.25s ease;
-    }
-
-    .glass-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(255, 255, 255, 0.3);
-      box-shadow: 0 16px 40px rgba(244, 63, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-
-    .glass-pill {
-      background: rgba(255, 255, 255, 0.06);
+    .white-pill {
+      background: rgba(255, 255, 255, 0.85);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: #1e293b;
       transition: all 0.2s ease;
     }
 
-    .glass-pill.active {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(244, 63, 94, 0.25));
-      border-color: rgba(52, 211, 153, 0.6);
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+    .white-pill.active {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
     }
 
-    .live-badge {
-      background: linear-gradient(135deg, #ff2e55, #e11d48);
-      box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+    /* Dark Glass Match Card (1st Screenshot Inspired) */
+    .dark-glass-card {
+      background: radial-gradient(circle at 50% 95%, rgba(225, 29, 72, 0.34) 0%, rgba(23, 20, 46, 0.94) 58%, rgba(15, 16, 34, 0.98) 100%);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      color: #ffffff;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .bottom-dock {
-      background: linear-gradient(90deg, rgba(244, 63, 94, 0.22) 0%, rgba(25, 28, 45, 0.78) 45%, rgba(25, 28, 45, 0.85) 100%);
-      backdrop-filter: blur(22px) saturate(200%);
-      -webkit-backdrop-filter: blur(22px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    .dark-glass-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(225, 29, 72, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .status-live-pill {
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #fda4af;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.35);
+    }
+
+    .status-coming-pill {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #bae6fd;
     }
 
     .flag-box {
@@ -86,9 +79,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
     }
 
     .club-box {
@@ -99,33 +92,38 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .white-dock {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(22px) saturate(200%);
+      -webkit-backdrop-filter: blur(22px) saturate(200%);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="pb-28 relative">
-  <div class="bg-glow-1"></div>
-  <div class="bg-glow-2"></div>
-
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 glass-panel border-x-0 border-t-0 px-4 py-3.5">
+<body class="pb-28">
+  <!-- Top White Glass Header -->
+  <header class="sticky top-0 z-30 white-glass border-x-0 border-t-0 px-4 py-3.5">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-extrabold text-slate-950 shadow-lg shadow-emerald-500/30">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center font-extrabold text-white shadow-md">
           PL
         </div>
-        <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-200 to-white bg-clip-text text-transparent">
+        <span class="text-xl font-extrabold tracking-tight text-slate-900">
           PitchLive
         </span>
       </div>
 
-      <button onclick="openAdminModal()" class="glass-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 hover:bg-white/15">
+      <button onclick="openAdminModal()" class="white-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-white">
         <span>🔒</span>
         <span>Admin Panel</span>
       </button>
@@ -133,65 +131,68 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-4xl mx-auto px-4 pt-5 relative z-10">
+  <main class="max-w-4xl mx-auto px-4 pt-5">
+    <!-- Category & Search -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="setSport('all')" id="sport-all" class="glass-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap">All Sports</button>
-        <button onclick="setSport('cricket')" id="sport-cricket" class="glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap">🏏 Cricket</button>
-        <button onclick="setSport('football')" id="sport-football" class="glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap">⚽ Football</button>
+        <button onclick="setSport('all')" id="sport-all" class="white-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">All Sports</button>
+        <button onclick="setSport('cricket')" id="sport-cricket" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">🏏 Cricket</button>
+        <button onclick="setSport('football')" id="sport-football" class="white-pill px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">⚽ Football</button>
       </div>
 
       <div class="relative w-full sm:w-64">
         <input type="text" id="searchInput" oninput="renderMatches()" placeholder="Search team, country, league..."
-          class="w-full glass-panel rounded-full pl-9 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400/60" />
-        <span class="absolute left-3.5 top-2 text-slate-400 text-xs">🔍</span>
+          class="w-full white-glass rounded-full pl-9 pr-4 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-slate-400" />
+        <span class="absolute left-3.5 top-2 text-slate-500 text-xs">🔍</span>
       </div>
     </div>
 
-    <div class="glass-panel rounded-2xl p-1.5 grid grid-cols-4 gap-1.5 mb-5 text-center">
-      <button onclick="setStatus('all')" id="tab-all" class="glass-pill active py-2 rounded-xl text-xs font-bold">All</button>
-      <button onclick="setStatus('live')" id="tab-live" class="glass-pill py-2 rounded-xl text-xs font-bold text-rose-400">● Live</button>
-      <button onclick="setStatus('upcoming')" id="tab-upcoming" class="glass-pill py-2 rounded-xl text-xs font-bold">Upcoming</button>
-      <button onclick="setStatus('saved')" id="tab-saved" class="glass-pill py-2 rounded-xl text-xs font-bold">★ Saved</button>
+    <!-- Filter Tabs -->
+    <div class="white-glass rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 mb-5 text-center">
+      <button onclick="setStatus('all')" id="tab-all" class="white-pill active py-2 rounded-xl text-xs font-bold">All</button>
+      <button onclick="setStatus('live')" id="tab-live" class="white-pill py-2 rounded-xl text-xs font-bold text-rose-600">● Live</button>
+      <button onclick="setStatus('coming')" id="tab-coming" class="white-pill py-2 rounded-xl text-xs font-bold text-sky-700">⏳ Coming</button>
     </div>
 
+    <!-- Section Header -->
     <div class="flex items-center justify-between mb-3.5">
-      <h2 class="text-base sm:text-lg font-bold tracking-tight text-white">Cricket & Football Matches</h2>
-      <span id="matchCount" class="text-xs text-slate-400 font-medium">0 matches</span>
+      <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Matches</h2>
+      <span id="matchCount" class="text-xs text-slate-500 font-semibold">0 matches</span>
     </div>
 
+    <!-- Matches Grid -->
     <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
   </main>
 
-  <!-- Floating Glass Bottom Dock -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bottom-dock rounded-full px-4 py-2.5 z-30 flex items-center justify-around">
-    <button onclick="setStatus('live')" class="flex flex-col items-center gap-0.5 text-rose-400 hover:scale-105 transition">
+  <!-- Floating White Glass Bottom Dock -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md white-dock rounded-full px-4 py-2.5 z-30 flex items-center justify-around">
+    <button onclick="setStatus('live')" class="flex flex-col items-center gap-0.5 text-rose-600 hover:scale-105 transition">
       <span class="text-lg">📺</span>
       <span class="text-[11px] font-bold">Live</span>
     </button>
-    <button onclick="setSport('cricket')" class="flex flex-col items-center gap-0.5 text-slate-300 hover:text-white transition">
+    <button onclick="setStatus('coming')" class="flex flex-col items-center gap-0.5 text-sky-700 hover:scale-105 transition">
+      <span class="text-lg">⏳</span>
+      <span class="text-[11px] font-bold">Coming</span>
+    </button>
+    <button onclick="setSport('cricket')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition">
       <span class="text-lg">🏏</span>
-      <span class="text-[11px] font-medium">Cricket</span>
+      <span class="text-[11px] font-semibold">Cricket</span>
     </button>
-    <button onclick="setSport('football')" class="flex flex-col items-center gap-0.5 text-slate-300 hover:text-white transition">
+    <button onclick="setSport('football')" class="flex flex-col items-center gap-0.5 text-slate-700 hover:text-slate-950 transition">
       <span class="text-lg">⚽</span>
-      <span class="text-[11px] font-medium">Football</span>
-    </button>
-    <button onclick="setStatus('saved')" class="flex flex-col items-center gap-0.5 text-slate-300 hover:text-white transition">
-      <span class="text-lg">❤️</span>
-      <span class="text-[11px] font-medium">Following</span>
+      <span class="text-[11px] font-semibold">Football</span>
     </button>
   </nav>
 
   <!-- Live Stream Player Modal -->
-  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-    <div class="glass-panel w-full max-w-3xl rounded-3xl overflow-hidden border border-white/20">
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-950 text-white w-full max-w-3xl rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <div>
-          <span class="live-badge text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase mr-2">● Live</span>
+        <div class="flex items-center gap-2">
+          <span id="playerBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase status-live-pill">● LIVE</span>
           <span id="playerTitle" class="text-sm sm:text-base font-bold">Match Stream</span>
         </div>
-        <button onclick="closePlayer()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-sm hover:bg-rose-500/30">✕</button>
+        <button onclick="closePlayer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm hover:bg-rose-500/30">✕</button>
       </div>
 
       <div class="relative bg-black aspect-video flex items-center justify-center overflow-hidden">
@@ -204,24 +205,24 @@
 
       <div class="p-4 bg-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2">
-          <button onclick="togglePower()" id="powerBtn" class="glass-pill px-3 py-1.5 rounded-lg font-semibold text-emerald-400">⏻ Power: ON</button>
-          <button onclick="toggleMute()" id="muteBtn" class="glass-pill px-3 py-1.5 rounded-lg font-semibold">🔊 Sound</button>
+          <button onclick="togglePower()" id="powerBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold text-emerald-400">⏻ Power: ON</button>
+          <button onclick="toggleMute()" id="muteBtn" class="px-3 py-1.5 rounded-lg bg-white/10 font-semibold">🔊 Sound</button>
         </div>
 
         <div class="flex items-center gap-2">
           <label class="text-slate-400">Brightness:</label>
-          <input type="range" min="40" max="140" value="100" oninput="setBrightness(this.value)" class="w-20 accent-emerald-400">
+          <input type="range" min="40" max="140" value="100" oninput="setBrightness(this.value)" class="w-20 accent-rose-500">
         </div>
 
         <div class="flex items-center gap-2">
-          <select onchange="changeServer(this.value)" class="glass-panel rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
-            <option value="0" class="bg-slate-900">Server 1 (HD)</option>
-            <option value="1" class="bg-slate-900">Server 2 (Backup)</option>
+          <select onchange="changeServer(this.value)" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+            <option value="0">Server 1 (HD)</option>
+            <option value="1">Server 2 (Backup)</option>
           </select>
-          <select class="glass-panel rounded-lg px-2.5 py-1.5 text-white focus:outline-none">
-            <option class="bg-slate-900">1080p Full HD</option>
-            <option class="bg-slate-900">720p HD</option>
-            <option class="bg-slate-900">480p Data Saver</option>
+          <select class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-white">
+            <option>1080p Full HD</option>
+            <option>720p HD</option>
+            <option>480p Data Saver</option>
           </select>
         </div>
       </div>
@@ -229,53 +230,53 @@
   </div>
 
   <!-- Admin Panel Modal -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border border-white/20">
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold">🔒 Admin Panel</h3>
-        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-sm">✕</button>
+        <h3 class="text-lg font-extrabold">🔒 Admin Panel</h3>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm hover:bg-slate-200">✕</button>
       </div>
 
       <div id="adminLockView">
-        <p class="text-xs text-slate-300 mb-3">নতুন ম্যাচ বা লাইভ স্ট্রিম যোগ করতে পাসকোড দিন:</p>
+        <p class="text-xs text-slate-600 mb-3">নতুন ম্যাচ বা লাইভ স্ট্রিম যোগ করতে পাসকোড দিন:</p>
         <input type="password" id="adminPassInput" placeholder="Enter Passcode (2814)"
-          class="w-full glass-panel rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-emerald-400" />
-        <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold text-sm">
+          class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-slate-900" />
+        <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
           Unlock Panel
         </button>
       </div>
 
       <div id="adminFormView" class="hidden space-y-3">
-        <p class="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2.5">
-          💡 টিপস: শুধু দেশের বা ক্লাবের নাম লিখলেই (যেমন: <b>Bangladesh</b>, <b>Singapore W</b>, <b>Chelsea</b>, <b>Liverpool</b>) অটোমেটিক পতাকা/লোগো চলে আসবে!
+        <p class="text-[11px] text-slate-700 bg-slate-100 border border-slate-200 rounded-xl p-2.5">
+          💡 দেশের বা ক্লাবের নাম লিখলেই পতাকা/লোগো চলে আসবে, এবং <b>Live</b> বা <b>Coming</b> সিলেক্ট করলে কার্ডে ঠিক সেটাই দেখাবে।
         </p>
 
         <div class="grid grid-cols-2 gap-2">
-          <select id="mSport" class="glass-panel rounded-xl px-3 py-2 text-xs text-white">
-            <option value="football" class="bg-slate-900">⚽ Football</option>
-            <option value="cricket" class="bg-slate-900">🏏 Cricket</option>
+          <select id="mSport" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+            <option value="football">⚽ Football</option>
+            <option value="cricket">🏏 Cricket</option>
           </select>
-          <select id="mStatus" class="glass-panel rounded-xl px-3 py-2 text-xs text-white">
-            <option value="live" class="bg-slate-900">● Live</option>
-            <option value="upcoming" class="bg-slate-900">⏳ Upcoming</option>
+          <select id="mStatus" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+            <option value="live">● Live</option>
+            <option value="coming">⏳ Coming</option>
           </select>
         </div>
 
-        <input type="text" id="mLeague" placeholder="League Name (e.g. English Premier League)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
+        <input type="text" id="mLeague" placeholder="League Name (e.g. English Premier League)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
 
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Bangladesh)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Sri Lanka)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Chelsea or Bangladesh)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. Liverpool or Sri Lanka)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <input type="text" id="mScore" placeholder="Score (e.g. 1 - 0 or 174/5)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
-          <input type="text" id="mTime" placeholder="Time / Over (e.g. 82' or 18.4 ov)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mClock" placeholder="Minute / Schedule (e.g. 45' or 6:30 PM)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
 
-        <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full glass-panel rounded-xl px-3 py-2 text-xs" />
+        <input type="url" id="mStream" placeholder="Stream URL (https://...m3u8 or .mp4)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
 
-        <button onclick="addNewMatch()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-bold text-sm">
+        <button onclick="addNewMatch()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700">
           + Add Match
         </button>
       </div>
@@ -347,7 +348,7 @@
       }
       const initials = teamName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       return `
-        <div class="club-box mx-auto mb-2 bg-gradient-to-br from-emerald-500/30 to-rose-500/30 font-extrabold text-base text-white">
+        <div class="club-box mx-auto mb-2 bg-white/15 font-extrabold text-base text-white">
           ${initials}
         </div>
       `;
@@ -358,54 +359,53 @@
         id: 1,
         sport: "football",
         status: "live",
-        league: "English Premier League • Football • Regular",
+        league: "English Premier League",
         team1: "Chelsea",
         team2: "Liverpool",
         score: "1 - 0",
-        time: "40'",
-        hot: true,
+        clock: "45'",
+        schedule: "Sat, Dec 5 • 6:30 PM",
         streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
       },
       {
         id: 2,
         sport: "football",
-        status: "live",
-        league: "Women's Friendlies • Football • International",
+        status: "coming",
+        league: "Women's Friendlies",
         team1: "Singapore W",
         team2: "Bangladesh W",
-        score: "1 - 1",
-        time: "82'",
-        hot: false,
+        score: "VS",
+        clock: "Coming Soon",
+        schedule: "Sat, Dec 5 • 8:00 PM",
         streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
       },
       {
         id: 3,
         sport: "cricket",
         status: "live",
-        league: "ICC T20 Series • Cricket • Mirpur",
+        league: "ICC T20 Series",
         team1: "Bangladesh",
         team2: "Sri Lanka",
         score: "174/5",
-        time: "18.4 ov",
-        hot: true,
+        clock: "18.4 ov",
+        schedule: "Live • Mirpur",
         streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
       },
       {
         id: 4,
         sport: "football",
-        status: "upcoming",
-        league: "La Liga • Football • El Clasico",
+        status: "coming",
+        league: "La Liga",
         team1: "Real Madrid",
         team2: "Barcelona",
         score: "VS",
-        time: "Tonight • 2:00 AM",
-        hot: true,
+        clock: "Coming Soon",
+        schedule: "Tonight • 2:00 AM",
         streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
       }
     ];
 
-    let matches = JSON.parse(localStorage.getItem("pitchlive_glass_matches")) || defaultMatches;
-    let savedIds = JSON.parse(localStorage.getItem("pitchlive_saved_ids")) || [];
+    let matches = JSON.parse(localStorage.getItem("pitchlive_white_glass_v1")) || defaultMatches;
     let currentSport = "all";
     let currentStatus = "all";
     let activeStreamUrl = "";
@@ -422,19 +422,9 @@
 
     function setStatus(status) {
       currentStatus = status;
-      ["all", "live", "upcoming", "saved"].forEach(st => {
+      ["all", "live", "coming"].forEach(st => {
         document.getElementById(`tab-${st}`).classList.toggle("active", st === status);
       });
-      renderMatches();
-    }
-
-    function toggleSave(id) {
-      if (savedIds.includes(id)) {
-        savedIds = savedIds.filter(i => i !== id);
-      } else {
-        savedIds.push(id);
-      }
-      localStorage.setItem("pitchlive_saved_ids", JSON.stringify(savedIds));
       renderMatches();
     }
 
@@ -444,11 +434,7 @@
 
       const filtered = matches.filter(m => {
         const matchSport = currentSport === "all" || m.sport === currentSport;
-        const matchStatus = currentStatus === "all"
-          ? true
-          : currentStatus === "saved"
-            ? savedIds.includes(m.id)
-            : m.status === currentStatus;
+        const matchStatus = currentStatus === "all" || m.status === currentStatus;
         const matchQuery = !query ||
           m.team1.toLowerCase().includes(query) ||
           m.team2.toLowerCase().includes(query) ||
@@ -459,157 +445,4 @@
       document.getElementById("matchCount").textContent = `${filtered.length} matches`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">কোনো ম্যাচ পাওয়া যায়নি।</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(m => {
-        const isSaved = savedIds.includes(m.id);
-        return `
-          <div class="glass-card p-4 sm:p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-2 truncate">
-                <span class="text-sm">${m.sport === 'cricket' ? '🏏' : '⚽'}</span>
-                <span class="text-xs font-medium text-slate-200 truncate">${m.league}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${m.hot ? '<span class="text-sm" title="Trending">🔥</span>' : ''}
-                <button onclick="toggleSave(${m.id})" class="text-xs px-2 py-0.5 rounded-full glass-pill ${isSaved ? 'text-amber-300 border-amber-400/50' : 'text-slate-300'}">
-                  ${isSaved ? '★' : '☆'}
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 items-center text-center gap-2 my-1">
-              <div>
-                ${getTeamBadgeHTML(m.team1)}
-                <p class="text-xs sm:text-sm font-bold text-white truncate">${m.team1}</p>
-              </div>
-
-              <div class="flex flex-col items-center justify-center">
-                <div class="px-3.5 py-1.5 rounded-xl bg-black/35 border border-white/10 text-base sm:text-lg font-extrabold tracking-wider text-white mb-2">
-                  ${m.score}
-                </div>
-
-                ${m.status === 'live'
-                  ? `<button onclick="openPlayer('${m.team1} vs ${m.team2}', '${m.streamUrl}')" class="live-badge px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide text-white flex items-center gap-1 hover:scale-105 transition">
-                      <span>▷</span><span>LIVE</span>
-                    </button>`
-                  : `<button onclick="openPlayer('${m.team1} vs ${m.team2}', '${m.streamUrl}')" class="glass-pill px-3 py-1 rounded-full text-[11px] font-semibold text-emerald-300 hover:bg-white/15">
-                      Watch
-                    </button>`
-                }
-
-                <span class="text-[11px] font-bold text-rose-300 mt-1.5">${m.time}</span>
-              </div>
-
-              <div>
-                ${getTeamBadgeHTML(m.team2)}
-                <p class="text-xs sm:text-sm font-bold text-white truncate">${m.team2}</p>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openPlayer(title, url) {
-      activeStreamUrl = url || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
-      document.getElementById("playerTitle").textContent = title;
-      document.getElementById("playerModal").classList.remove("hidden");
-      loadVideoSource(activeStreamUrl);
-    }
-
-    function loadVideoSource(url) {
-      const video = document.getElementById("videoPlayer");
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-      if (Hls.isSupported() && url.includes(".m3u8")) {
-        hlsInstance = new Hls();
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(video);
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-      } else {
-        video.src = url;
-        video.play().catch(() => {});
-      }
-    }
-
-    function closePlayer() {
-      const video = document.getElementById("videoPlayer");
-      video.pause();
-      if (hlsInstance) hlsInstance.destroy();
-      document.getElementById("playerModal").classList.add("hidden");
-    }
-
-    function togglePower() {
-      isPoweredOn = !isPoweredOn;
-      document.getElementById("powerOffOverlay").classList.toggle("hidden", isPoweredOn);
-      document.getElementById("powerBtn").textContent = isPoweredOn ? "⏻ Power: ON" : "⏻ Power: OFF";
-    }
-
-    function toggleMute() {
-      const video = document.getElementById("videoPlayer");
-      video.muted = !video.muted;
-      document.getElementById("muteBtn").textContent = video.muted ? "🔇 Muted" : "🔊 Sound";
-    }
-
-    function setBrightness(val) {
-      document.getElementById("videoPlayer").style.filter = `brightness(${val}%)`;
-    }
-
-    function changeServer() {
-      loadVideoSource(activeStreamUrl);
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.remove("hidden");
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
-    }
-
-    function unlockAdmin() {
-      const pass = document.getElementById("adminPassInput").value.trim();
-      if (pass === "2814") {
-        document.getElementById("adminLockView").classList.add("hidden");
-        document.getElementById("adminFormView").classList.remove("hidden");
-      } else {
-        alert("ভুল পাসকোড! সঠিক পাসকোড দিন।");
-      }
-    }
-
-    function addNewMatch() {
-      const team1 = document.getElementById("mTeam1").value.trim();
-      const team2 = document.getElementById("mTeam2").value.trim();
-      if (!team1 || !team2) {
-        alert("দয়া করে দুটি দলের নাম লিখুন!");
-        return;
-      }
-
-      const newMatch = {
-        id: Date.now(),
-        sport: document.getElementById("mSport").value,
-        status: document.getElementById("mStatus").value,
-        league: document.getElementById("mLeague").value.trim() || "Live Match • International",
-        team1,
-        team2,
-        score: document.getElementById("mScore").value.trim() || "0 - 0",
-        time: document.getElementById("mTime").value.trim() || "LIVE",
-        hot: true,
-        streamUrl: document.getElementById("mStream").value.trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-      };
-
-      matches.unshift(newMatch);
-      localStorage.setItem("pitchlive_glass_matches", JSON.stringify(matches));
-      renderMatches();
-      closeAdminModal();
-    }
-
-    renderMatches();
-  </script>
-</body>
-</html>
+        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-
