@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchLive Admin — Manage Matches</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+    body {
+      background: linear-gradient(180deg, #ffffff 0%, #fff8f9 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body class="p-4">
+  <div class="max-w-xl mx-auto">
+    <div class="flex items-center justify-between mb-5 bg-white border border-rose-200 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-rose-600 text-white font-extrabold flex items-center justify-center text-sm">PL</span>
+        <h1 class="text-base font-extrabold text-slate-900">Admin <span class="text-rose-600">Dashboard</span></h1>
+      </div>
+      <button type="button" id="logoutBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">
+        Logout
+      </button>
+    </div>
+
+    <div id="loginBox" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-lg">
+      <h2 class="text-lg font-extrabold mb-1">Admin Sign In</h2>
+      <p class="text-xs text-slate-600 mb-4">Firebase Authentication-এ তৈরি করা অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।</p>
+
+      <input type="email" id="adminEmail" placeholder="Admin Email"
+        class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-rose-600" />
+      <input type="password" id="adminPassword" placeholder="Password"
+        class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-4 focus:outline-none focus:border-rose-600" />
+      <button type="button" id="loginBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
+        Login
+      </button>
+    </div>
+
+    <div id="panelBox" class="hidden space-y-5">
+      <div class="bg-white border border-rose-200 rounded-3xl p-5 shadow-lg space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">+ Add New Match</h2>
+        <p class="text-[11px] text-slate-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+          💡 দেশের নাম লিখলেই পতাকা আসবে। Live দিলে স্কোর ফাঁকা রাখলেও অটো <b>0 - 0</b> হয়ে যাবে।
+        </p>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="mSport" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+            <option value="football">⚽ Football</option>
+            <option value="cricket">🏏 Cricket</option>
+          </select>
+          <select id="mStatus" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white">
+            <option value="live">● Live</option>
+            <option value="coming">⏳ Coming</option>
+          </select>
+        </div>
+
+        <input type="text" id="mLeague" placeholder="League / Match Title (optional)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="mTeam1" placeholder="Team 1 (e.g. Bangladesh)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <input type="text" id="mTeam2" placeholder="Team 2 (e.g. India)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+
+        <input type="text" id="mScore" placeholder="Score / Time (e.g. 1 - 0 or VS)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        <input type="url" id="mStream" placeholder="Stream URL (.m3u8 or .mp4)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+
+        <button type="button" id="saveMatchBtn" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 cursor-pointer">
+          Publish Match
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-md space-y-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">📲 Android App APK Link (Optional)</h3>
+        <div class="flex gap-2">
+          <input type="url" id="apkLinkInput" placeholder="https://.../PitchLive.apk" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          <button type="button" id="saveApkBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Save</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-md">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3">Active Matches</h3>
+        <div id="adminMatchesList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYsb0OZT2OfLN1oTgeD5GhLVd-KJd8xDU",
+      authDomain: "pitchlive07.firebaseapp.com",
+      projectId: "pitchlive07",
+      storageBucket: "pitchlive07.firebasestorage.app",
+      messagingSenderId: "141588271552",
+      appId: "1:141588271552:web:36f9fb54de64306951f825",
+      measurementId: "G-5GWJSQGN65"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        loginBox.classList.add("hidden");
+        panelBox.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        try {
+          const apkSnap = await getDoc(doc(db, "settings", "app"));
+          if (apkSnap.exists() && apkSnap.data().apkUrl) {
+            document.getElementById("apkLinkInput").value = apkSnap.data().apkUrl;
+          }
+        } catch (_) {}
+      } else {
+        loginBox.classList.remove("hidden");
+        panelBox.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = (document.getElementById("adminEmail").value || "").trim();
+      const pass = (document.getElementById("adminPassword").value || "").trim();
+      if (!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড দিন।");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        alert("লগইন ব্যর্থ: " + err.message);
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => signOut(auth));
+
+    document.getElementById("saveMatchBtn").addEventListener("click", async () => {
+      const team1 = (document.getElementById("mTeam1").value || "").trim();
+      const team2 = (document.getElementById("mTeam2").value || "").trim();
+      if (!team1 || !team2) return alert("দুটি দলের নাম লিখুন!");
+
+      const sport = document.getElementById("mSport").value;
+      const status = document.getElementById("mStatus").value;
+      const scoreInput = (document.getElementById("mScore").value || "").trim();
+
+      try {
+        await addDoc(collection(db, "matches"), {
+          sport,
+          status,
+          league: (document.getElementById("mLeague").value || "").trim() || (sport === "cricket" ? "International Cricket" : "Football Match"),
+          team1,
+          team2,
+          score: scoreInput || (status === "live" ? "0 - 0" : "VS"),
+          clock: status === "live" ? "LIVE" : "Coming Soon",
+          schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+          channels: ["PEACOCK", "FUBO SPORTS", "SERVER"],
+          streamUrl: (document.getElementById("mStream").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          createdAt: Date.now()
+        });
+
+        ["mLeague", "mTeam1", "mTeam2", "mScore", "mStream"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        alert("ম্যাচ লাইভ হয়েছে!");
+      } catch (err) {
+        alert("ম্যাচ সেভ করতে সমস্যা হয়েছে: " + err.message);
+      }
+    });
+
+    document.getElementById("saveApkBtn").addEventListener("click", async () => {
+      const apkUrl = (document.getElementById("apkLinkInput").value || "").trim();
+      try {
+        await setDoc(doc(db, "settings", "app"), { apkUrl }, { merge: true });
+        alert("APK ডাউনলোড লিংক সেভ হয়েছে!");
+      } catch (err) {
+        alert("সেভ করা যায়নি: " + err.message);
+      }
+    });
+
+    const q = query(collection(db, "matches"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      const list = document.getElementById("adminMatchesList");
+      const items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500">কোনো ম্যাচ নেই।</p>`;
+        return;
+      }
+      list.innerHTML = items.map(m => `
+        <div class="flex items-center justify-between bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2.5 text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${m.team1} vs ${m.team2}</p>
+            <p class="text-[11px] text-slate-600">${m.status.toUpperCase()} • ${m.score}</p>
+          </div>
+          <button type="button" data-del="${m.id}" class="del-btn px-3 py-1 rounded-lg bg-rose-600 text-white font-bold cursor-pointer hover:bg-rose-700">
+            Delete
+          </button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".del-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await deleteDoc(doc(db, "matches", btn.dataset.del));
+          } catch (err) {
+            alert("ডিলিট করা যায়নি: " + err.message);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
