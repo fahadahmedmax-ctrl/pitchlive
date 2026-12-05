@@ -246,6 +246,7 @@
 
           <div class="flex items-center gap-3 text-sm bg-black/35 px-3 py-1.5 rounded-full">
             <button type="button" id="toggleAudioBtn" class="cursor-pointer" title="Mute/Unmute">🔊</button>
+            <button type="button" id="pipBtn" class="cursor-pointer" title="Mini Mode">⧉</button>
             <button type="button" id="lockOverlayBtn" class="cursor-pointer" title="Lock Controls">🔒</button>
           </div>
         </div>
@@ -275,7 +276,7 @@
 
         <div class="mt-4">
           <div class="flex items-center gap-2 text-xs font-semibold text-rose-400 mb-3">
-            <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
+            <span class="w-2 h-2 rounded-full bg-rose-500 inline-block animate-pulse"></span>
             <span id="liveTickerText">live • 15s ago</span>
           </div>
 
@@ -293,7 +294,6 @@
     </div>
   </section>
 
-  <!-- Admin Panel Modal -->
   <div id="adminModal" style="display:none;" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-white text-slate-900 w-full max-w-md rounded-3xl p-5 border border-slate-200 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -352,7 +352,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const countryCodes = {
       "bangladesh": "bd", "bangladesh w": "bd", "ban": "bd",
@@ -399,16 +398,549 @@
       "al nassr": "https://upload.wikimedia.org/wikipedia/en/9/9d/Al_Nassr_FC_Logo.svg"
     };
 
-    function getTeamBadgeHTML(teamName) {
+    function getTeamBadgeHTML(teamName, darkBg = false) {
       const clean = (teamName || "").toLowerCase().trim();
+      const extraClass = darkBg ? "bg-white/15 border-white/25 text-white" : "bg-white/95 border-slate-900/15 text-slate-800";
+
       if (countryCodes[clean]) {
         const code = countryCodes[clean];
         return `
-          <div class="flag-box mx-auto mb-2">
+          <div class="flag-box mx-auto mb-2 ${extraClass}">
             <img src="https://flagcdn.com/w160/${code}.png" alt="${teamName}" class="w-full h-full object-cover" />
           </div>
         `;
       }
       if (clubLogos[clean]) {
         return `
-          <div class="club-box mx-auto mb-2">
+          <div class="club-box mx-auto mb-2 ${extraClass}">
+            <img src="${clubLogos[clean]}" alt="${teamName}" class="w-full h-full object-contain" />
+          </div>
+        `;
+      }
+      const initials = (teamName || "PL").split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "PL";
+      return `
+        <div class="club-box mx-auto mb-2 font-extrabold text-base ${extraClass}">
+          ${initials}
+        </div>
+      `;
+    }
+
+    const defaultMatches = [
+      {
+        id: 1,
+        sport: "football",
+        status: "live",
+        league: "English Premier League",
+        team1: "Chelsea",
+        team2: "Liverpool",
+        score: "1 - 0",
+        clock: "45'",
+        highlightEvent: "Caicedo 17'",
+        schedule: "Sat, Dec 5 • 6:30 PM",
+        channels: ["FUBO SPORTS", "PEACOCK", "TNT SPORTS"],
+        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      },
+      {
+        id: 2,
+        sport: "football",
+        status: "coming",
+        league: "Women's Friendlies",
+        team1: "Singapore W",
+        team2: "Bangladesh W",
+        score: "VS",
+        clock: "Coming Soon",
+        highlightEvent: "International Friendly",
+        schedule: "Sat, Dec 5 • 8:30 PM",
+        channels: ["STREAM 1", "STREAM 2"],
+        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      },
+      {
+        id: 3,
+        sport: "cricket",
+        status: "live",
+        league: "ICC T20 Series",
+        team1: "Bangladesh",
+        team2: "Sri Lanka",
+        score: "174/5",
+        clock: "18.4 ov",
+        highlightEvent: "Mirpur Stadium",
+        schedule: "Live • Mirpur",
+        channels: ["T SPORTS", "STAR SPORTS", "WILLOW HD"],
+        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      },
+      {
+        id: 4,
+        sport: "football",
+        status: "coming",
+        league: "La Liga",
+        team1: "Real Madrid",
+        team2: "Barcelona",
+        score: "VS",
+        clock: "Coming Soon",
+        highlightEvent: "El Clasico",
+        schedule: "Tonight • 2:00 AM",
+        channels: ["ESPN+", "BEIN SPORTS"],
+        streamUrl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      }
+    ];
+
+    const STORAGE_KEY = "pitchlive_merged_glass_v1";
+    let matches = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [...defaultMatches];
+    if (!Array.isArray(matches) || !matches.length) {
+      matches = [...defaultMatches];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+    }
+
+    let currentSport = "all";
+    let currentStatus = "all";
+    let activeMatch = null;
+    let activeSubtab = "facts";
+    let hlsInstance = null;
+    let isPlaying = true;
+    let isLocked = false;
+    let tickerInterval = null;
+    let secondsAgo = 15;
+
+    function setSport(sport) {
+      currentSport = sport;
+      ["all", "cricket", "football"].forEach(s => {
+        const btn = document.getElementById(`sport-${s}`);
+        if (btn) btn.classList.toggle("active", s === sport);
+      });
+      renderMatches();
+    }
+
+    function setStatus(status) {
+      currentStatus = status;
+      ["all", "live", "coming"].forEach(st => {
+        const btn = document.getElementById(`tab-${st}`);
+        if (btn) btn.classList.toggle("active", st === status);
+      });
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const grid = document.getElementById("matchesGrid");
+
+      const filtered = matches.filter(m => {
+        const matchSport = currentSport === "all" || m.sport === currentSport;
+        const matchStatus = currentStatus === "all" || m.status === currentStatus;
+        const matchQuery = !query ||
+          (m.team1 || "").toLowerCase().includes(query) ||
+          (m.team2 || "").toLowerCase().includes(query) ||
+          (m.league || "").toLowerCase().includes(query);
+        return matchSport && matchStatus && matchQuery;
+      });
+
+      document.getElementById("matchCount").textContent = `${filtered.length} matches`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full white-glass rounded-2xl p-8 text-center text-slate-600 text-sm font-medium">কোনো ম্যাচ পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const isLive = m.status === "live";
+        const badge = isLive
+          ? `<span class="status-live-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
+               <span>● LIVE</span>
+               <span>•</span>
+               <span>${m.clock}</span>
+             </span>`
+          : `<span class="status-coming-pill px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5">
+               <span>⏳ COMING</span>
+             </span>`;
+        return `
+          <div data-match-id="${m.id}" class="open-match-card white-glass-card p-5 flex flex-col items-center text-center relative cursor-pointer">
+            <button type="button" data-delete-id="${m.id}" title="Delete Match"
+              class="delete-match-btn absolute top-3.5 right-3.5 w-7 h-7 rounded-full white-pill text-xs text-slate-600 flex items-center justify-center hover:text-rose-600">
+              ✕
+            </button>
+
+            <div class="mb-3">${badge}</div>
+
+            <div class="w-full grid grid-cols-3 items-center gap-2 my-1">
+              <div>
+                ${getTeamBadgeHTML(m.team1, false)}
+                <p class="text-sm font-bold text-slate-900 truncate">${m.team1}</p>
+              </div>
+
+              <div class="flex flex-col items-center justify-center">
+                <div class="text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-900">${m.score}</div>
+                <span class="text-[11px] text-slate-500 mt-1 font-semibold">${isLive ? "Tap to Watch" : m.clock}</span>
+              </div>
+
+              <div>
+                ${getTeamBadgeHTML(m.team2, false)}
+                <p class="text-sm font-bold text-slate-900 truncate">${m.team2}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-900/10 w-full">
+              <p class="text-xs font-bold text-slate-800">${m.league}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${m.schedule || ""}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".open-match-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const obj = matches.find(item => String(item.id) === String(card.dataset.matchId));
+          if (obj) openMatchDetail(obj);
+        });
+      });
+
+      document.querySelectorAll(".delete-match-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idNum = Number(btn.dataset.deleteId);
+          matches = matches.filter(item => item.id !== idNum);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+          renderMatches();
+        });
+      });
+    }
+
+    function openMatchDetail(matchObj) {
+      activeMatch = matchObj;
+      activeSubtab = "facts";
+      secondsAgo = 15;
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("bottomDock").classList.add("hidden");
+      document.getElementById("matchDetailView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      document.getElementById("leftTeamTag").textContent = (matchObj.team1 || "TEAM 1").toUpperCase();
+      document.getElementById("rightTeamTag").textContent = (matchObj.team2 || "TEAM 2").toUpperCase();
+
+      const isLive = matchObj.status === "live";
+      const topStatusText = isLive ? `● LIVE • ${matchObj.clock}` : `⏳ COMING • ${matchObj.clock}`;
+
+      document.getElementById("detailScoreCard").innerHTML = `
+        <div class="mb-3">
+          <span class="px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide inline-flex items-center gap-1.5 bg-rose-500/20 border border-rose-400/40 text-rose-300">
+            ${topStatusText}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 items-center gap-2 my-2">
+          <div>
+            ${getTeamBadgeHTML(matchObj.team1, true)}
+            <p class="text-sm font-bold text-white truncate">${matchObj.team1}</p>
+          </div>
+
+          <div class="flex flex-col items-center">
+            <div class="text-3xl font-extrabold tracking-wider text-white">${matchObj.score}</div>
+            <p class="text-xs text-slate-300 mt-2">${matchObj.highlightEvent || ""}</p>
+            <span class="text-sm mt-1">${matchObj.sport === "cricket" ? "🏏" : "⚽"}</span>
+          </div>
+
+          <div>
+            ${getTeamBadgeHTML(matchObj.team2, true)}
+            <p class="text-sm font-bold text-white truncate">${matchObj.team2}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/10">
+          <p class="text-xs font-semibold text-slate-200">${matchObj.league}</p>
+          <p class="text-xs text-slate-400 mt-1">${matchObj.schedule || ""}</p>
+        </div>
+      `;
+
+      const channels = (matchObj.channels && matchObj.channels.length)
+        ? matchObj.channels
+        : ["FUBO SPORTS", "PEACOCK", "TNT SPORTS"];
+
+      const pillsRow = document.getElementById("channelPillsRow");
+      pillsRow.innerHTML = channels.map((ch, idx) => `
+        <button type="button" data-ch-index="${idx}" class="channel-pill ${idx === 0 ? 'active' : ''}">
+          ${idx === 0 ? '<span class="w-4 h-4 rounded-full bg-slate-900 text-white text-[10px] inline-flex items-center justify-center">✓</span>' : ''}
+          <span>${ch}</span>
+        </button>
+      `).join("");
+      pillsRow.querySelectorAll(".channel-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          pillsRow.querySelectorAll(".channel-pill").forEach(p => {
+            p.classList.remove("active");
+            const check = p.querySelector("span:first-child");
+            if (check && check.textContent === "✓") check.remove();
+          });
+          pill.classList.add("active");
+          const labelSpan = pill.querySelector("span:last-child");
+          const chName = labelSpan ? labelSpan.textContent : "STREAM";
+          pill.insertAdjacentHTML("afterbegin", `<span class="w-4 h-4 rounded-full bg-slate-900 text-white text-[10px] inline-flex items-center justify-center">✓</span>`);
+          document.getElementById("liveTickerText").textContent = `live • switching to ${chName}...`;
+          secondsAgo = 2;
+          loadDetailStream(matchObj.streamUrl);
+        });
+      });
+
+      document.querySelectorAll(".match-subtab").forEach(t => {
+        t.classList.toggle("active", t.dataset.subtab === activeSubtab);
+      });
+      renderSubtabBox(matchObj);
+      loadDetailStream(matchObj.streamUrl);
+      startLiveTicker();
+    }
+
+    function startLiveTicker() {
+      if (tickerInterval) clearInterval(tickerInterval);
+      const el = document.getElementById("liveTickerText");
+      el.textContent = `live • ${secondsAgo}s ago`;
+      tickerInterval = setInterval(() => {
+        secondsAgo += 5;
+        el.textContent = `live • ${secondsAgo}s ago`;
+      }, 5000);
+    }
+
+    function renderSubtabBox(matchObj) {
+      const box = document.getElementById("subtabContentBox");
+      if (activeSubtab === "facts") {
+        box.innerHTML = `
+          <p class="text-[11px] font-extrabold tracking-widest text-slate-400 uppercase mb-3">PREDICTIONS</p>
+          <div class="grid grid-cols-3 text-center items-center">
+            <div>
+              <p class="text-xs font-bold text-white truncate">${matchObj.team1}</p>
+              <p class="text-sm font-extrabold text-amber-400 mt-1">42%</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-400">Draw</p>
+              <p class="text-sm font-extrabold text-slate-200 mt-1">23%</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white truncate">${matchObj.team2}</p>
+              <p class="text-sm font-extrabold text-rose-400 mt-1">35%</p>
+            </div>
+          </div>
+        `;
+      } else if (activeSubtab === "lineup") {
+        box.innerHTML = `
+          <p class="text-[11px] font-extrabold tracking-widest text-amber-400 uppercase mb-2">STARTING LINEUP</p>
+          <div class="grid grid-cols-2 gap-3 text-xs text-slate-200">
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <p class="font-bold text-white mb-1">${matchObj.team1}</p>
+              <p class="text-slate-400">XI Confirmed • Attacking Setup</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <p class="font-bold text-white mb-1">${matchObj.team2}</p>
+              <p class="text-slate-400">XI Confirmed • Balanced Setup</p>
+            </div>
+          </div>
+        `;
+      } else if (activeSubtab === "stats") {
+        box.innerHTML = `
+          <p class="text-[11px] font-extrabold tracking-widest text-amber-400 uppercase mb-2">MATCH STATS</p>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between text-slate-200"><span>54%</span><span class="text-slate-400">Possession / Control</span><span>46%</span></div>
+            <div class="flex justify-between text-slate-200"><span>7</span><span class="text-slate-400">Shots / Key Plays</span><span>5</span></div>
+          </div>
+        `;
+      } else if (activeSubtab === "h2h") {
+        box.innerHTML = `
+          <p class="text-[11px] font-extrabold tracking-widest text-amber-400 uppercase mb-2">HEAD TO HEAD</p>
+          <p class="text-xs text-slate-300">Recent meetings between <span class="text-white font-bold">${matchObj.team1}</span> and <span class="text-white font-bold">${matchObj.team2}</span> in ${matchObj.league}.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <p class="text-[11px] font-extrabold tracking-widest text-amber-400 uppercase mb-2">MATCH ODDS</p>
+          <div class="grid grid-cols-3 text-center text-xs font-bold">
+            <div class="bg-white/5 rounded-xl py-2 text-amber-300">${matchObj.team1}: 2.15</div>
+            <div class="bg-white/5 rounded-xl py-2 text-slate-300 mx-1">Draw: 3.40</div>
+            <div class="bg-white/5 rounded-xl py-2 text-rose-300">${matchObj.team2}: 2.85</div>
+          </div>
+        `;
+      }
+    }
+
+    function loadDetailStream(url) {
+      const video = document.getElementById("detailVideo");
+      const streamUrl = url || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      if (window.Hls && window.Hls.isSupported() && streamUrl.includes(".m3u8")) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(streamUrl);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+      } else {
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      }
+      isPlaying = true;
+      document.getElementById("centerPlayBtn").textContent = "❚❚";
+    }
+
+    document.getElementById("backToHomeBtn").addEventListener("click", () => {
+      if (tickerInterval) clearInterval(tickerInterval);
+      const video = document.getElementById("detailVideo");
+      video.pause();
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      document.getElementById("matchDetailView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("bottomDock").classList.remove("hidden");
+    });
+
+    document.getElementById("centerPlayBtn").addEventListener("click", () => {
+      const video = document.getElementById("detailVideo");
+      if (isPlaying) {
+        video.pause();
+        isPlaying = false;
+        document.getElementById("centerPlayBtn").textContent = "▶";
+      } else {
+        video.play().catch(() => {});
+        isPlaying = true;
+        document.getElementById("centerPlayBtn").textContent = "❚❚";
+      }
+    });
+    document.getElementById("rewindBtn").addEventListener("click", () => {
+      const video = document.getElementById("detailVideo");
+      video.currentTime = Math.max(0, (video.currentTime || 0) - 10);
+    });
+
+    document.getElementById("forwardBtn").addEventListener("click", () => {
+      const video = document.getElementById("detailVideo");
+      video.currentTime = (video.currentTime || 0) + 10;
+    });
+
+    document.getElementById("toggleAudioBtn").addEventListener("click", (e) => {
+      const video = document.getElementById("detailVideo");
+      video.muted = !video.muted;
+      e.currentTarget.textContent = video.muted ? "🔇" : "🔊";
+    });
+
+    document.getElementById("pipBtn").addEventListener("click", async () => {
+      const video = document.getElementById("detailVideo");
+      try {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+        } else if (video.requestPictureInPicture) {
+          await video.requestPictureInPicture();
+        }
+      } catch (_) {}
+    });
+
+    document.getElementById("lockOverlayBtn").addEventListener("click", (e) => {
+      isLocked = !isLocked;
+      document.getElementById("playerCenterControls").style.opacity = isLocked ? "0.25" : "1";
+      e.currentTarget.textContent = isLocked ? "🔓" : "🔒";
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
+      const stage = document.getElementById("playerStage");
+      if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+    });
+
+    document.querySelectorAll(".match-subtab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSubtab = btn.dataset.subtab;
+        document.querySelectorAll(".match-subtab").forEach(b => b.classList.toggle("active", b === btn));
+        if (activeMatch) renderSubtabBox(activeMatch);
+      });
+    });
+
+    const adminModal = document.getElementById("adminModal");
+    const adminLockView = document.getElementById("adminLockView");
+    const adminFormView = document.getElementById("adminFormView");
+    const adminPassInput = document.getElementById("adminPassInput");
+
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      adminModal.style.display = "flex";
+      adminLockView.style.display = "block";
+      adminFormView.style.display = "none";
+      adminPassInput.value = "";
+      adminPassInput.focus();
+    });
+
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      adminModal.style.display = "none";
+    });
+
+    function unlockAdmin() {
+      const pass = (adminPassInput.value || "").trim();
+      if (pass === "2814") {
+        adminLockView.style.display = "none";
+        adminFormView.style.display = "block";
+      } else {
+        alert("ভুল পাসকোড! সঠিক পাসকোড (2814) দিন।");
+      }
+    }
+
+    document.getElementById("unlockAdminBtn").addEventListener("click", unlockAdmin);
+    adminPassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockAdmin();
+    });
+
+    document.getElementById("addMatchBtn").addEventListener("click", () => {
+      const team1 = (document.getElementById("mTeam1").value || "").trim();
+      const team2 = (document.getElementById("mTeam2").value || "").trim();
+      if (!team1 || !team2) {
+        alert("দয়া করে দুটি দলের নাম লিখুন!");
+        return;
+      }
+
+      const statusVal = document.getElementById("mStatus").value;
+      const rawChannels = (document.getElementById("mChannels").value || "").trim();
+      const parsedChannels = rawChannels
+        ? rawChannels.split(",").map(c => c.trim()).filter(Boolean)
+        : ["FUBO SPORTS", "PEACOCK", "TNT SPORTS"];
+
+      const newMatch = {
+        id: Date.now(),
+        sport: document.getElementById("mSport").value,
+        status: statusVal,
+        league: (document.getElementById("mLeague").value || "").trim() || "Match Center",
+        team1,
+        team2,
+        score: (document.getElementById("mScore").value || "").trim() || (statusVal === "live" ? "0 - 0" : "VS"),
+        clock: (document.getElementById("mClock").value || "").trim() || (statusVal === "live" ? "LIVE" : "Coming Soon"),
+        highlightEvent: "",
+        schedule: new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
+        channels: parsedChannels,
+        streamUrl: (document.getElementById("mStream").value || "").trim() || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+      };
+
+      matches.unshift(newMatch);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+
+      ["mLeague", "mTeam1", "mTeam2", "mScore", "mClock", "mChannels", "mStream"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+
+      renderMatches();
+      adminModal.style.display = "none";
+    });
+
+    document.getElementById("resetMatchesBtn").addEventListener("click", () => {
+      matches = [...defaultMatches];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(matches));
+      renderMatches();
+    });
+document.getElementById("sport-all").addEventListener("click", () => setSport("all"));
+    document.getElementById("sport-cricket").addEventListener("click", () => setSport("cricket"));
+    document.getElementById("sport-football").addEventListener("click", () => setSport("football"));
+
+    document.getElementById("tab-all").addEventListener("click", () => setStatus("all"));
+    document.getElementById("tab-live").addEventListener("click", () => setStatus("live"));
+    document.getElementById("tab-coming").addEventListener("click", () => setStatus("coming"));
+
+    document.getElementById("dock-live").addEventListener("click", () => setStatus("live"));
+    document.getElementById("dock-coming").addEventListener("click", () => setStatus("coming"));
+    document.getElementById("dock-cricket").addEventListener("click", () => setSport("cricket"));
+    document.getElementById("dock-football").addEventListener("click", () => setSport("football"));
+
+    document.getElementById("searchInput").addEventListener("input", renderMatches);
+
+    renderMatches();
+  </script>
+</body>
+</html>
