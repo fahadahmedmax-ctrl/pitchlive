@@ -627,11 +627,11 @@
       const extBtn = document.getElementById("externalStreamBtn");
       let streamUrl = extractEmbedUrl(rawUrl) || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
-      const isProxied = streamUrl.includes("localhost:3000/stream");
+      const isProxied = streamUrl.includes("pitchlive-proxy.onrender.com/stream");
       const isHls = streamUrl.toLowerCase().includes(".m3u8") || isProxied;
 
       if (!isProxied && streamUrl.toLowerCase().includes(".m3u8")) {
-        const proxyBase = "http://localhost:3000";
+        const proxyBase = "https://pitchlive-proxy.onrender.com";
         const streamRef = "https://playsza.st/";
         streamUrl = `${proxyBase}/stream?url=${encodeURIComponent(streamUrl)}&ref=${encodeURIComponent(streamRef)}`;
       }
