@@ -29,7 +29,7 @@
 
     <div id="loginBox" class="bg-white border border-slate-200 rounded-3xl p-6 shadow-lg">
       <h2 class="text-lg font-extrabold mb-1">Admin Sign In</h2>
-      <p class="text-xs text-slate-600 mb-4">Firebase Authentication-এ তৈরি করা অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।</p>
+      <p class="text-xs text-slate-600 mb-4">Firebase Authentication-এ তৈরি করা অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।</p>
 
       <input type="email" id="adminEmail" placeholder="Admin Email"
         class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm mb-3 focus:outline-none focus:border-rose-600" />
@@ -142,7 +142,7 @@
     document.getElementById("loginBtn").addEventListener("click", async () => {
       const email = (document.getElementById("adminEmail").value || "").trim();
       const pass = (document.getElementById("adminPassword").value || "").trim();
-      if (!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড দিন।");
+      if (!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড দিন।");
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
@@ -191,9 +191,9 @@
         ["mLeague", "mTeam1", "mTeam2", "mScore", "ch1Name", "ch1Url", "ch2Name", "ch2Url"].forEach(id => {
           document.getElementById(id).value = "";
         });
-        alert("ম্যাচ লাইভ হয়েছে!");
+        alert("ম্যাচ লাইভ হয়েছে!");
       } catch (err) {
-        alert("ম্যাচ সেভ করতে সমস্যা হয়েছে: " + err.message);
+        alert("ম্যাচ সেভ করতে সমস্যা হয়েছে: " + err.message);
       }
     });
 
@@ -201,9 +201,9 @@
       const apkUrl = (document.getElementById("apkLinkInput").value || "").trim();
       try {
         await setDoc(doc(db, "settings", "app"), { apkUrl }, { merge: true });
-        alert("APK ডাউনলোড লিংক সেভ হয়েছে!");
+        alert("APK ডাউনলোড লিংক সেভ হয়েছে!");
       } catch (err) {
-        alert("সেভ করা যায়নি: " + err.message);
+        alert("সেভ করা যায়নি: " + err.message);
       }
     });
 
@@ -232,7 +232,7 @@
           try {
             await deleteDoc(doc(db, "matches", btn.dataset.del));
           } catch (err) {
-            alert("ডিলিট করা যায়নি: " + err.message);
+            alert("ডিলিট করা যায়নি: " + err.message);
           }
         });
       });
