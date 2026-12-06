@@ -399,7 +399,9 @@
     }
 
     function isDirectVideoFile(url) {
-      const clean = (url || "").split("?")[0].toLowerCase();
+      const lower = (url || "").toLowerCase();
+      if (lower.includes("/stream?url=")) return true;
+      const clean = lower.split("?")[0];
       return clean.endsWith(".m3u8") || clean.endsWith(".mp4") || clean.endsWith(".webm") || clean.endsWith(".ogg");
     }
 
@@ -623,7 +625,16 @@
       const iframe = document.getElementById("detailIframe");
       const extBar = document.getElementById("externalStreamBar");
       const extBtn = document.getElementById("externalStreamBtn");
-      const streamUrl = extractEmbedUrl(rawUrl) || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+      let streamUrl = extractEmbedUrl(rawUrl) || "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
+      const isProxied = streamUrl.includes("localhost:3000/stream");
+      const isHls = streamUrl.toLowerCase().includes(".m3u8") || isProxied;
+
+      if (!isProxied && streamUrl.toLowerCase().includes(".m3u8")) {
+        const proxyBase = "http://localhost:3000";
+        const streamRef = "https://playsza.st/";
+        streamUrl = `${proxyBase}/stream?url=${encodeURIComponent(streamUrl)}&ref=${encodeURIComponent(streamRef)}`;
+      }
 
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       video.pause();
@@ -637,7 +648,7 @@
         document.getElementById("playerCenterControls").classList.remove("hidden");
         document.getElementById("playerBottomControls").classList.remove("hidden");
 
-        if (window.Hls && window.Hls.isSupported() && streamUrl.includes(".m3u8")) {
+        if (window.Hls && window.Hls.isSupported() && isHls) {
           hlsInstance = new window.Hls();
           hlsInstance.loadSource(streamUrl);
           hlsInstance.attachMedia(video);
